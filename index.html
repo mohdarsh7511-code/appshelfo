@@ -38,21 +38,28 @@
   .search{background:var(--card);border-radius:999px;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 20px;box-shadow:0 8px 24px rgba(16,24,40,.08);margin:6px 0 16px}
   .search input{flex:1;border:0;outline:0;font-size:16px;background:transparent;color:var(--ink);min-width:0}
   .search button{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer;font-size:15px}
-  /* Chips */
+  /* Chips + category select */
   .chips{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;border:0;cursor:pointer;border-radius:999px;padding:10px 18px;font-weight:700;font-size:15px;background:rgba(255,255,255,.85);color:var(--ink)}
   .chip.active{background:var(--navy);color:#fff}
+  .cat-row{display:flex;align-items:center;gap:10px;margin:0 0 16px;flex-wrap:wrap}
+  .cat-row label{font-weight:700;font-size:15px}
+  .cat-row select{border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;font-size:15px;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 6px 18px rgba(16,24,40,.07);cursor:pointer}
+  .cat-row select:focus{outline:3px solid var(--orange)}
   /* Feature + tiles */
   .grid-top{display:grid;gap:16px}
   .feature{background:var(--card);border-radius:var(--radius);padding:26px;box-shadow:0 10px 30px rgba(16,24,40,.08)}
   .badge{display:inline-block;background:#fff1e6;color:#c2410c;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;margin-bottom:14px}
-  .feature .icon{font-size:44px;margin-bottom:10px}
+  .feature .icon{font-size:44px;margin-bottom:10px;width:72px;height:72px;border-radius:20px;background:#fff1e6;display:grid;place-items:center;overflow:hidden}
   .feature h2{font-size:34px;letter-spacing:-.5px;margin:4px 0 8px}
   .feature p{color:var(--muted);font-size:16px;line-height:1.55;max-width:52ch}
   .btn{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:14px 28px;font-weight:700;font-size:16px;cursor:pointer;margin-top:18px}
   .btn:disabled{background:#98a2b3;cursor:not-allowed}
   .btn.light{background:#eef2f7;color:var(--ink)}
+  .btn.wa{background:#dcfce7;color:#166534}
+  .btn.small{padding:9px 18px;font-size:14px;margin-top:0}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
   .tile{background:var(--card);border:0;border-radius:20px;padding:20px 8px;text-align:center;cursor:pointer;box-shadow:0 6px 18px rgba(16,24,40,.06);font:inherit}
   .tile .ticon{font-size:28px;color:var(--orange);display:block;margin-bottom:7px}
@@ -62,14 +69,23 @@
   section.items{margin-top:26px}
   section.items>h2{font-size:22px;margin-bottom:14px}
   .cards{display:grid;gap:14px}
-  .card{background:var(--card);border-radius:var(--radius);padding:20px;display:flex;gap:16px;align-items:flex-start;box-shadow:0 8px 24px rgba(16,24,40,.07);cursor:pointer;text-align:left;border:0;font:inherit;width:100%}
-  .card .icon{width:60px;height:60px;border-radius:18px;background:#fff1e6;display:grid;place-items:center;font-size:30px;flex:0 0 auto}
+  .card{background:var(--card);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(16,24,40,.07)}
+  .card-main{display:flex;gap:16px;align-items:flex-start;text-align:left;border:0;background:transparent;font:inherit;width:100%;cursor:pointer;padding:0;color:inherit}
+  .card .icon{width:60px;height:60px;border-radius:18px;background:#fff1e6;display:grid;place-items:center;font-size:30px;flex:0 0 auto;overflow:hidden}
+  .icon img.icon-img{width:100%;height:100%;object-fit:cover;display:block}
   .card h3{font-size:19px;margin-bottom:4px}
   .card p{color:var(--muted);font-size:14.5px;line-height:1.5}
   .meta{margin-top:9px;display:flex;flex-wrap:wrap;gap:7px}
   .pill{background:#eef2f7;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;color:#344054}
   .pill.soon{background:#fef3c7;color:#92400e}
+  .pill.cat{background:#ffe8d6;color:#9a3412}
   .empty{background:rgba(255,255,255,.8);border-radius:var(--radius);padding:34px 22px;text-align:center;color:var(--muted);font-size:16px;line-height:1.6}
+  /* UPI donation (sirf config mein upi mile tab JS se banta hai) */
+  .upi{margin-top:26px;background:var(--card);border-radius:var(--radius);padding:26px;box-shadow:0 10px 30px rgba(16,24,40,.08);text-align:center}
+  .upi h2{font-size:24px;margin-bottom:8px}
+  .upi p{color:var(--muted);line-height:1.6;font-size:15.5px}
+  .upi .upi-id{font-weight:800;font-size:17px;color:var(--ink);word-break:break-all;margin-top:10px}
+  .upi .actions{justify-content:center}
   footer{margin-top:36px;text-align:center;color:var(--muted);font-size:14px;line-height:1.8}
   footer a{text-decoration:underline}
   /* Floating bottom nav (phone) */
@@ -83,10 +99,11 @@
   .home.hidden{display:none}
   .back{width:46px;height:46px;border-radius:50%;background:#fff;border:0;font-size:20px;cursor:pointer;box-shadow:0 6px 16px rgba(16,24,40,.1)}
   .detail-card{background:var(--card);border-radius:var(--radius);padding:28px 24px;box-shadow:0 10px 30px rgba(16,24,40,.08);margin-top:16px}
-  .detail-card .icon{font-size:52px}
+  .detail-card .icon{font-size:52px;width:88px;height:88px;border-radius:24px;background:#fff1e6;display:grid;place-items:center;overflow:hidden}
   .detail-card h2{font-size:32px;margin:8px 0}
   .detail-card p{color:var(--muted);line-height:1.6;font-size:16px}
-  .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+  .screenshot{width:100%;max-height:440px;object-fit:contain;background:#f8fafc;border-radius:18px;margin-top:20px;display:block}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin:22px 0}
   .fact{background:#f8fafc;border-radius:18px;padding:16px 8px;text-align:center}
   .fact b{display:block;font-size:17px}
   .fact span{color:var(--muted);font-size:13px}
@@ -94,6 +111,24 @@
   summary{font-weight:700;cursor:pointer;font-size:16px}
   details div{color:var(--muted);line-height:1.65;margin-top:10px;font-size:15px}
   details ol,details ul{margin-left:20px}
+  /* Rating + comments */
+  .rate-box{background:#f8fafc;border-radius:18px;padding:20px 18px;margin-top:22px}
+  .rate-box h3{font-size:19px;margin-bottom:8px}
+  .rate-box h4{font-size:16px;margin:20px 0 10px}
+  .rate-box p{font-size:15px}
+  .rate-box a{text-decoration:underline;font-weight:700}
+  .stars{display:flex;gap:4px;margin:10px 0}
+  .star{border:0;background:transparent;font-size:34px;line-height:1;cursor:pointer;padding:2px;color:#f59e0b}
+  .rate-box textarea{width:100%;border:2px solid #e4e7ec;border-radius:16px;padding:13px 16px;font:inherit;font-size:16px;background:#fff;color:var(--ink);resize:vertical}
+  .rate-box textarea:focus{outline:0;border-color:var(--orange)}
+  .msg{border-radius:16px;padding:14px 16px;margin-top:14px;line-height:1.55;font-size:15px;display:none}
+  .msg.ok{display:block;background:#dcfce7;color:#166534}
+  .msg.err{display:block;background:#fee2e2;color:#991b1b}
+  .comment{background:#fff;border-radius:16px;padding:14px 16px;margin-top:10px}
+  .comment b{font-size:15px}
+  .comment .cstars{color:#f59e0b;font-size:15px;margin-left:6px}
+  .comment p{font-size:15px;margin-top:4px;word-break:break-word}
+  .comment .cdate{color:var(--muted);font-size:12.5px;margin-top:6px}
   @media(min-width:820px){
     .wrap{padding-bottom:60px}
     nav.desktop{display:flex}
@@ -120,6 +155,8 @@
       <a href="#" data-filter="app">Apps</a>
       <a href="#" data-filter="website">Websites</a>
       <a href="#" data-filter="file">Files</a>
+      <a href="submit.html">➕ Apna app daalo</a>
+      <a href="login.html">Login</a>
       <a href="privacy.html">Privacy</a>
     </nav>
     <button class="crown" type="button" aria-label="AppShelfo ke baare mein" title="AppShelfo — mere banaye apps aur websites ki shelf">👑</button>
@@ -134,11 +171,31 @@
         <button type="submit">Dhoondho</button>
       </form>
 
-      <div class="chips" id="chips" role="tablist" aria-label="Category chuno"></div>
+      <div class="chips" id="chips" role="tablist" aria-label="Type chuno"></div>
+
+      <div class="cat-row">
+        <label for="categorySelect">Category:</label>
+        <select id="categorySelect" aria-label="Category chuno">
+          <option value="sab">Sab category</option>
+          <option value="Tools">Tools</option>
+          <option value="Games">Games</option>
+          <option value="Education">Education</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Business">Business</option>
+          <option value="Health">Health</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <section class="feature" style="margin-bottom:16px;text-align:center">
+        <h2 style="font-size:24px">Tumhara bhi app ya website hai?</h2>
+        <p style="margin:0 auto">Account banakar apni cheez bhejo. Owner ke approve karte hi wo is shelf par sabko dikhegi.</p>
+        <a class="btn" href="submit.html" style="background:var(--orange)">➕ Apna app daalo</a>
+      </section>
 
       <div class="grid-top">
         <article class="feature" id="featureCard"></article>
-        <div class="tiles" id="tiles" aria-label="Category tiles"></div>
+        <div class="tiles" id="tiles" aria-label="Type tiles"></div>
       </div>
 
       <section class="items" aria-labelledby="itemsHeading">
@@ -148,6 +205,9 @@
           Abhi is category mein kuch nahi rakha hai.<br>Jald hi nayi cheezein aayengi — phir se aakar dekho! 🙂
         </div>
       </section>
+
+      <!-- UPI donation: sirf /api/config mein upi mile tab JS isey bharta aur dikhata hai -->
+      <section class="upi" id="upiSection" hidden></section>
     </div>
 
     <!-- ================= DETAIL ================= -->
@@ -156,7 +216,7 @@
 
   <footer>
     <p><strong>AppShelfo</strong> — mere banaye apps aur websites, ek hi shelf par.</p>
-    <p><a href="privacy.html">Privacy ki jaankari</a></p>
+    <p><a href="submit.html">Apna app daalo</a> · <a href="login.html">Login</a> · <a href="privacy.html">Privacy ki jaankari</a></p>
   </footer>
 </div>
 
@@ -164,12 +224,15 @@
   <button type="button" data-filter="sab" class="active"><span class="nicon" aria-hidden="true">🏠</span>Home</button>
   <button type="button" data-filter="app"><span class="nicon" aria-hidden="true">📱</span>Apps</button>
   <button type="button" data-filter="website"><span class="nicon" aria-hidden="true">🌐</span>Websites</button>
-  <button type="button" data-filter="file"><span class="nicon" aria-hidden="true">📁</span>Files</button>
+  <a href="submit.html" style="flex:1 1 0;min-width:0;font-weight:700;font-size:13px;padding:8px 2px;border-radius:999px;color:var(--ink);white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;text-decoration:none"><span class="nicon" aria-hidden="true" style="font-size:19px;line-height:1">➕</span>App daalo</a>
 </nav>
 
 <script>
-/* Items ab data/items.json mein hain — admin panel (Pages CMS) wahi file badalta hai. */
+/* Items data/items.json (shelf ki apni cheezein) + API ke approved user items se aate hain. */
+const API = "https://appshelfo-api.musehaath.workers.dev";
+const SITE = "https://appshelfo.pages.dev";
 let ITEMS = [];
+let upiId = "";
 
 const CATEGORIES = [
   { key: "sab",     label: "Sab",      icon: "🗄️" },
@@ -182,15 +245,61 @@ const CATEGORIES = [
 ];
 const TYPE_LABEL = { app:"App", website:"Website", file:"File", photo:"Photo", video:"Video", link:"Link" };
 
-let activeFilter = "sab";
+let activeFilter = "sab";      /* type filter (chips/tiles) */
+let activeCategory = "sab";    /* category dropdown */
 let searchText = "";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const itemKey = (it) => String(it.id ?? it.itemKey ?? "");
 
 function actionLabel(item){
   if (!item.downloadUrl) return "Jald aa raha hai";
   return (item.type === "website" || item.type === "link") ? "Use karo" : "Download karo";
+}
+
+/* Icon photo (iconUrl) ho to image, warna emoji. Image load na ho to emoji wapas. */
+function iconInner(it){
+  const emoji = esc(it.icon || "📦");
+  if (!it.iconUrl) return emoji;
+  return `<img class="icon-img" data-fallback src="${esc(it.iconUrl)}" alt="" loading="lazy"><span class="icon-fallback" hidden aria-hidden="true">${emoji}</span>`;
+}
+document.addEventListener("error", (e) => {
+  const t = e.target;
+  if (!t || t.tagName !== "IMG") return;
+  if (t.hasAttribute("data-fallback")){
+    t.hidden = true;
+    const f = t.nextElementSibling;
+    if (f) f.hidden = false;
+  } else if (t.hasAttribute("data-hide-on-error")){
+    t.hidden = true;
+  }
+}, true);
+
+function ratingText(it){
+  const count = Number(it.ratingCount || 0);
+  if (!count) return "⭐ Abhi rating nahi";
+  return `⭐ ${Number(it.ratingAvg || 0).toFixed(1)} (${count})`;
+}
+function downloadsText(it){
+  return `⬇️ ${Number(it.downloads || 0)} download`;
+}
+function metaPills(it, withAction){
+  return `
+    <span class="pill">${esc(TYPE_LABEL[it.type] || it.type || "")}</span>
+    ${it.category ? `<span class="pill cat">${esc(it.category)}</span>` : ""}
+    ${it.version ? `<span class="pill">Version ${esc(it.version)}</span>` : ""}
+    ${it.size ? `<span class="pill">${esc(it.size)}</span>` : ""}
+    <span class="pill" data-downloads-for="${esc(itemKey(it))}">${downloadsText(it)}</span>
+    <span class="pill" data-rating-for="${esc(itemKey(it))}">${ratingText(it)}</span>
+    ${withAction ? `<span class="pill${it.downloadUrl ? "" : " soon"}">${actionLabel(it)}</span>` : ""}`;
+}
+function shareUrl(it){
+  const text = `${it.name} — AppShelfo par dekho: ${SITE}`;
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+function shareBtn(it, small){
+  return `<a class="btn wa${small ? " small" : ""}" href="${esc(shareUrl(it))}" target="_blank" rel="noopener">💬 WhatsApp par share karo</a>`;
 }
 
 function renderChips(){
@@ -209,38 +318,53 @@ function renderChips(){
 function renderFeature(){
   const f = ITEMS[0];
   if (!f){ $("#featureCard").hidden = true; return; }
+  $("#featureCard").hidden = false;
   $("#featureCard").innerHTML = `
     ${f.badge ? `<span class="badge">${esc(f.badge)}</span>` : ""}
-    <div class="icon" aria-hidden="true">${esc(f.icon)}</div>
+    <div class="icon" aria-hidden="true">${iconInner(f)}</div>
     <p>${esc(f.description)}</p>
     <h2>${esc(f.name)}</h2>
-    <button type="button" class="btn" data-open="${esc(f.id)}">${f.downloadUrl ? actionLabel(f) : "Jald aa raha hai"}</button>`;
+    <span class="meta">${metaPills(f, false)}</span>
+    <div class="actions">
+      <button type="button" class="btn" data-open="${esc(itemKey(f))}">${f.downloadUrl ? actionLabel(f) : "Jald aa raha hai"}</button>
+      <span style="margin-top:18px">${shareBtn(f, false)}</span>
+    </div>`;
 }
 
 function visibleItems(){
-  return ITEMS.filter(it =>
-    (activeFilter === "sab" || it.type === activeFilter) &&
-    (it.name + " " + it.description).toLowerCase().includes(searchText.toLowerCase())
-  );
+  const q = searchText.toLowerCase();
+  return ITEMS.filter(it => {
+    if (activeFilter !== "sab" && it.type !== activeFilter) return false;
+    if (activeCategory !== "sab" &&
+        String(it.category || "").toLowerCase() !== activeCategory.toLowerCase()) return false;
+    if (!q) return true;
+    const hay = [it.name, it.description, it.category, it.type, TYPE_LABEL[it.type]]
+      .filter(Boolean).join(" ").toLowerCase();
+    return hay.includes(q);
+  });
 }
 
 function renderCards(){
   const list = visibleItems();
-  $("#empty").hidden = list.length > 0;
+  const empty = $("#empty");
+  empty.hidden = list.length > 0;
+  if (!list.length){
+    empty.innerHTML = (searchText || activeCategory !== "sab" || activeFilter !== "sab")
+      ? "Is khoj/category mein kuch nahi mila.<br>Doosra naam likho ya category badalkar dekho. 🙂"
+      : "Abhi shelf par kuch nahi rakha hai.<br>Jald hi nayi cheezein aayengi — phir se aakar dekho! 🙂";
+  }
   $("#cards").innerHTML = list.map(it => `
-    <button type="button" class="card" data-open="${esc(it.id)}">
-      <span class="icon" aria-hidden="true">${esc(it.icon)}</span>
-      <span>
-        <h3>${esc(it.name)}</h3>
-        <p>${esc(it.description)}</p>
-        <span class="meta">
-          <span class="pill">${esc(TYPE_LABEL[it.type] || it.type)}</span>
-          ${it.version ? `<span class="pill">Version ${esc(it.version)}</span>` : ""}
-          ${it.size ? `<span class="pill">${esc(it.size)}</span>` : ""}
-          <span class="pill${it.downloadUrl ? "" : " soon"}">${actionLabel(it)}</span>
+    <article class="card">
+      <button type="button" class="card-main" data-open="${esc(itemKey(it))}">
+        <span class="icon" aria-hidden="true">${iconInner(it)}</span>
+        <span>
+          <h3>${esc(it.name)}</h3>
+          <p>${esc(it.description)}</p>
+          <span class="meta">${metaPills(it, true)}</span>
         </span>
-      </span>
-    </button>`).join("");
+      </button>
+      <div class="actions">${shareBtn(it, true)}</div>
+    </article>`).join("");
 }
 
 function render(){ renderChips(); renderFeature(); renderCards(); }
@@ -255,13 +379,124 @@ function setFilter(key){
 function showHome(){
   $("#detailView").classList.remove("open");
   $("#homeView").classList.remove("hidden");
+  renderCards();
+}
+
+/* Download/use click ki ginati API ko bhejo (page rukna nahi chahiye). */
+function countDownload(key){
+  const it = ITEMS.find(x => itemKey(x) === key);
+  if (it){
+    it.downloads = Number(it.downloads || 0) + 1;
+    document.querySelectorAll(`[data-downloads-for="${CSS.escape(key)}"]`)
+      .forEach(el => { el.textContent = downloadsText(it); });
+    const fact = document.querySelector(`[data-downloads-fact="${CSS.escape(key)}"]`);
+    if (fact) fact.textContent = String(it.downloads);
+  }
+  try{
+    fetch(API + "/api/download", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({itemKey: key}),
+      credentials: "include",
+      keepalive: true
+    }).catch(() => {});
+  }catch(e){}
+}
+
+function fmtDate(v){
+  if (!v) return "";
+  const d = new Date(String(v).replace(" ", "T"));
+  if (isNaN(d)) return String(v);
+  return d.toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"numeric"});
+}
+
+async function loadComments(it){
+  const box = $("#commentsList");
+  if (!box) return;
+  try{
+    const res = await fetch(API + "/api/comments?itemKey=" + encodeURIComponent(itemKey(it)));
+    if (!res.ok) throw new Error("comments fail");
+    const d = await res.json();
+    const comments = Array.isArray(d.comments) ? d.comments : [];
+    if (!comments.length){
+      box.innerHTML = "<p>Abhi koi comment nahi hai. Pehle tum rating dekar likho! 🙂</p>";
+      return;
+    }
+    box.innerHTML = comments.map(c => `
+      <div class="comment">
+        <b>${esc(c.name || "AppShelfo user")}</b><span class="cstars" aria-label="${esc(c.stars)} star">${"⭐".repeat(Math.max(0, Math.min(5, Number(c.stars) || 0)))}</span>
+        ${c.comment ? `<p>${esc(c.comment)}</p>` : ""}
+        ${c.created_at ? `<p class="cdate">${esc(fmtDate(c.created_at))}</p>` : ""}
+      </div>`).join("");
+  }catch(e){
+    box.innerHTML = "<p>Comments load nahi ho paaye. Page phir se kholkar dekho.</p>";
+  }
+}
+
+async function setupRate(it){
+  const area = $("#rateArea");
+  if (!area) return;
+  let user = null;
+  try{
+    const res = await fetch(API + "/api/me", {credentials: "include"});
+    if (res.ok){ const d = await res.json(); user = d.user || null; }
+  }catch(e){}
+  if (!user){
+    area.innerHTML = `<p>Rating aur comment dene ke liye pehle <a href="login.html">login karo</a>. Login ke baad yahan star dekar comment likh sakte ho.</p>`;
+    return;
+  }
+  let selected = 0;
+  area.innerHTML = `
+    <p>Star chuno aur chaaho to comment bhi likho:</p>
+    <div class="stars" role="radiogroup" aria-label="Rating ke star chuno">
+      ${[1,2,3,4,5].map(n => `<button type="button" class="star" data-star="${n}" aria-label="${n} star">☆</button>`).join("")}
+    </div>
+    <label for="rateComment" style="display:block;font-weight:700;margin-bottom:7px">Tumhara comment</label>
+    <textarea id="rateComment" rows="3" maxlength="500" placeholder="Ye app/website kaisa laga? (chaaho to khaali chhod do)"></textarea>
+    <button type="button" class="btn" id="rateBtn">Rating bhejo</button>
+    <div class="msg" id="rateMsg"></div>`;
+  const starBtns = area.querySelectorAll("[data-star]");
+  starBtns.forEach(b => b.addEventListener("click", () => {
+    selected = Number(b.dataset.star);
+    starBtns.forEach(x => { x.textContent = Number(x.dataset.star) <= selected ? "⭐" : "☆"; });
+  }));
+  const msg = $("#rateMsg");
+  $("#rateBtn").addEventListener("click", async () => {
+    if (!selected){
+      msg.textContent = "Pehle 1 se 5 ke beech star chuno, phir rating bhejo.";
+      msg.className = "msg err";
+      return;
+    }
+    const btn = $("#rateBtn");
+    btn.disabled = true;
+    try{
+      const res = await fetch(API + "/api/rate", {
+        method: "POST",
+        credentials: "include",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({itemKey: itemKey(it), stars: selected, comment: $("#rateComment").value.trim()})
+      });
+      let d = {}; try{ d = await res.json(); }catch(e){}
+      if (!res.ok) throw new Error(d.error || "Rating nahi gayi. Phir try karo.");
+      if (d.ratingAvg !== undefined) it.ratingAvg = d.ratingAvg;
+      if (d.ratingCount !== undefined) it.ratingCount = d.ratingCount;
+      msg.textContent = d.message || "Dhanyavaad! Tumhari rating mil gayi. Comment owner ke approve karne ke baad dikhega.";
+      msg.className = "msg ok";
+      $("#rateComment").value = "";
+      loadComments(it);
+    }catch(err){
+      msg.textContent = err.message;
+      msg.className = "msg err";
+    }
+    btn.disabled = false;
+  });
 }
 
 function openDetail(id){
-  const it = ITEMS.find(x => x.id === id);
+  const it = ITEMS.find(x => itemKey(x) === String(id));
   if (!it) return;
   const downloadBtn = it.downloadUrl
-    ? `<a class="btn" href="${esc(it.downloadUrl)}" ${it.type==="website"||it.type==="link" ? 'target="_blank" rel="noopener"' : "download"}>${actionLabel(it)}</a>`
+    ? `<a class="btn" data-download="${esc(itemKey(it))}" href="${esc(it.downloadUrl)}" ${it.type==="website"||it.type==="link" ? 'target="_blank" rel="noopener"' : "download"}>${actionLabel(it)}</a>`
     : `<button type="button" class="btn" disabled>Jald aa raha hai — download link judna baaki hai</button>`;
   const list = (arr, tag) => arr && arr.length
     ? `<details><summary>${tag === "ol" ? "Install kaise karein" : "Permissions ki jaankari"}</summary>
@@ -270,25 +505,57 @@ function openDetail(id){
     <button type="button" class="back" id="backBtn" aria-label="Wapas jao">←</button>
     <article class="detail-card">
       ${it.badge ? `<span class="badge">${esc(it.badge)}</span>` : ""}
-      <div class="icon" aria-hidden="true">${esc(it.icon)}</div>
+      <div class="icon" aria-hidden="true">${iconInner(it)}</div>
       <h2>${esc(it.name)}</h2>
-      <p>${esc(it.description)}</p>
-      ${downloadBtn}
+      <span class="meta">${metaPills(it, false)}</span>
+      <p style="margin-top:12px">${esc(it.description)}</p>
+      ${it.screenshotUrl ? `<img class="screenshot" data-hide-on-error src="${esc(it.screenshotUrl)}" alt="${esc(it.name)} ka screenshot" loading="lazy">` : ""}
+      <div class="actions">${downloadBtn}<span style="margin-top:18px">${shareBtn(it, false)}</span></div>
       <div class="facts">
         <div class="fact"><b>${esc(it.version || "—")}</b><span>Version</span></div>
         <div class="fact"><b>${esc(it.size || "—")}</b><span>Size</span></div>
-        <div class="fact"><b>🛡️</b><span>Surakshit</span></div>
+        <div class="fact"><b data-downloads-fact="${esc(itemKey(it))}">${Number(it.downloads || 0)}</b><span>Downloads</span></div>
+        <div class="fact"><b>${Number(it.ratingCount || 0) ? "⭐ " + Number(it.ratingAvg || 0).toFixed(1) : "—"}</b><span>Rating (${Number(it.ratingCount || 0)})</span></div>
       </div>
       ${list(it.installSteps, "ol")}
       ${list(it.permissions, "ul")}
+      <section class="rate-box" aria-label="Rating aur comments">
+        <h3>Rating aur comment</h3>
+        <div id="rateArea"><p>Check ho raha hai…</p></div>
+        <h4>Logo ke comments</h4>
+        <div id="commentsList"><p>Comments load ho rahe hain…</p></div>
+      </section>
     </article>`;
   $("#homeView").classList.add("hidden");
   $("#detailView").classList.add("open");
   window.scrollTo({top:0, behavior:"smooth"});
   $("#backBtn").addEventListener("click", showHome);
+  setupRate(it);
+  loadComments(it);
 }
 
 document.addEventListener("click", (e) => {
+  const dl = e.target.closest("[data-download]");
+  if (dl) countDownload(dl.dataset.download);
+  const copy = e.target.closest("[data-copy-upi]");
+  if (copy && upiId){
+    const done = () => {
+      const old = copy.textContent;
+      copy.textContent = "Copy ho gaya ✓";
+      setTimeout(() => { copy.textContent = old; }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(upiId).then(done).catch(() => {});
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = upiId;
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand("copy"); done(); }catch(err){}
+      ta.remove();
+    }
+    return;
+  }
   const f = e.target.closest("[data-filter]");
   if (f){ e.preventDefault(); setFilter(f.dataset.filter); return; }
   const o = e.target.closest("[data-open]");
@@ -296,23 +563,80 @@ document.addEventListener("click", (e) => {
 });
 $("#searchForm").addEventListener("submit", (e) => e.preventDefault());
 $("#searchInput").addEventListener("input", (e) => { searchText = e.target.value.trim(); renderCards(); });
+$("#categorySelect").addEventListener("change", (e) => { activeCategory = e.target.value; renderCards(); });
+
+/* UPI donation sirf tab dikhao jab /api/config mein upi mile, warna bilkul nahi. */
+async function loadConfig(){
+  try{
+    const res = await fetch(API + "/api/config");
+    if (!res.ok) return;
+    const d = await res.json();
+    const upi = d && d.upi;
+    if (!upi || !upi.id) return;
+    upiId = String(upi.id);
+    const name = upi.name ? String(upi.name) : "AppShelfo";
+    const payUrl = "upi://pay?pa=" + encodeURIComponent(upiId) +
+      "&pn=" + encodeURIComponent(name) + "&cu=INR";
+    const section = $("#upiSection");
+    section.innerHTML = `
+      <h2>❤️ AppShelfo ko support karo</h2>
+      <p>Agar ye shelf tumhare kaam aayi, to chaaho to UPI se chhoti si madad bhej sakte ho. Koi zabardasti nahi hai.</p>
+      <p class="upi-id">${esc(upiId)}</p>
+      <p>${esc(name)}</p>
+      <div class="actions">
+        <a class="btn" href="${esc(payUrl)}">UPI se bhejo</a>
+        <span style="margin-top:18px"><button type="button" class="btn light" data-copy-upi>UPI ID copy karo</button></span>
+      </div>`;
+    section.hidden = false;
+  }catch(e){ /* config na mile to donation section chhupa hi rahega */ }
+}
+
+async function fetchJson(url){
+  try{
+    const res = await fetch(url, {cache: "no-cache"});
+    if (!res.ok) return null;
+    return await res.json();
+  }catch(e){ return null; }
+}
 
 async function loadItems(){
-  try{
-    const res = await fetch("data/items.json", {cache:"no-cache"});
-    if(!res.ok) throw new Error("items load fail");
-    const data = await res.json();
-    ITEMS = Array.isArray(data) ? data : [];
-    render();
-  }catch(e){
+  const [staticData, approvedData, statsData] = await Promise.all([
+    fetchJson("data/items.json"),
+    fetchJson(API + "/api/approved"),
+    fetchJson(API + "/api/stats")
+  ]);
+  const stats = (statsData && statsData.stats) || {};
+  let items = [];
+  if (Array.isArray(staticData)){
+    items = items.concat(staticData.map(it => {
+      const s = stats[String(it.id)] || {};
+      return {...it,
+        downloads: s.downloads ?? it.downloads ?? 0,
+        ratingAvg: s.ratingAvg ?? it.ratingAvg ?? 0,
+        ratingCount: s.ratingCount ?? it.ratingCount ?? 0};
+    }));
+  }
+  if (approvedData && Array.isArray(approvedData.items)){
+    items = items.concat(approvedData.items.map(it => ({...it,
+      downloadUrl: it.downloadUrl || it.link || it.fileUrl || "",
+      icon: it.icon || "📦",
+      downloads: it.downloads ?? 0,
+      ratingAvg: it.ratingAvg ?? 0,
+      ratingCount: it.ratingCount ?? 0})));
+  }
+  ITEMS = items;
+  if (!ITEMS.length && !Array.isArray(staticData) && !(approvedData && Array.isArray(approvedData.items))){
     renderChips();
     $("#featureCard").innerHTML = "<p>Shelf ki cheezein load nahi ho paayi. Internet check karke page phir se kholo.</p>";
     $("#cards").innerHTML = "";
     $("#empty").hidden = false;
     $("#empty").innerHTML = "Cheezein load nahi ho paayi.<br>Page refresh karke phir dekho. 🙂";
+    return;
   }
+  render();
 }
 loadItems();
+loadConfig();
 </script>
 </body>
 </html>

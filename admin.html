@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — AppShelfo</title>
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#101828">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--navy:#101828;--orange:#f97316;--ink:#1a2233;--muted:#667085;--card:#fff;--radius:24px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:linear-gradient(160deg,#ffe8d6 0%,#fff3e6 28%,#e6f0ff 72%,#dbeafe 100%);min-height:100vh}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:20px 18px 110px}
+header.top{display:flex;align-items:center;gap:14px;padding:10px 2px 18px}
+.logo{width:52px;height:52px;border-radius:16px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:26px;text-decoration:none}
+.brand h1{font-size:28px;letter-spacing:-.5px}
+.status{color:var(--muted);font-size:14px;margin-top:3px}
+.card{background:var(--card);border-radius:var(--radius);padding:26px 24px;box-shadow:0 10px 30px rgba(16,24,40,.08);margin-bottom:16px}
+.card h2{font-size:24px;margin-bottom:8px}
+.card p{color:var(--muted);line-height:1.6;font-size:15.5px}
+label{display:block;font-weight:700;margin:16px 0 7px;font-size:15px}
+input,select,textarea{width:100%;border:2px solid #e4e7ec;border-radius:16px;padding:13px 16px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--orange)}
+.btn{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:14px 28px;font-weight:700;font-size:16px;cursor:pointer;margin-top:20px;text-decoration:none}
+.btn:disabled{background:#98a2b3;cursor:not-allowed}
+.btn.light{background:#eef2f7;color:var(--ink)}
+.btn.orange{background:var(--orange)}
+.btn.small{padding:9px 18px;font-size:14px;margin-top:0}
+.tabs{display:flex;gap:8px;margin-bottom:6px}
+.tab{flex:1;border:0;border-radius:999px;padding:12px;font:inherit;font-weight:700;background:#eef2f7;cursor:pointer}
+.tab.active{background:var(--navy);color:#fff}
+.msg{border-radius:16px;padding:14px 16px;margin-top:16px;line-height:1.55;font-size:15px;display:none}
+.msg.ok{display:block;background:#dcfce7;color:#166534}
+.msg.err{display:block;background:#fee2e2;color:#991b1b}
+.item{border:2px solid #f2f4f7;border-radius:20px;padding:18px;margin-top:14px}
+.item h3{font-size:18px;margin-bottom:4px}
+.item p{font-size:14.5px;word-break:break-word}
+.item img.thumb{width:60px;height:60px;border-radius:16px;object-fit:cover;vertical-align:middle;margin-right:10px;background:#fff1e6}
+.item img.shot{width:100%;max-height:320px;object-fit:contain;background:#f8fafc;border-radius:16px;margin-top:12px;display:block}
+.item .code{font-size:24px;font-weight:800;letter-spacing:2px;color:var(--ink);background:#fef3c7;border-radius:14px;padding:10px 16px;display:inline-block;margin-top:8px}
+.pill{display:inline-block;background:#eef2f7;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;margin:8px 6px 0 0}
+.pill.pending{background:#fef3c7;color:#92400e}.pill.approved{background:#dcfce7;color:#166534}.pill.rejected{background:#fee2e2;color:#991b1b}
+.pill.cat{background:#ffe8d6;color:#9a3412}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+nav.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:#fff;border-radius:999px;box-shadow:0 14px 36px rgba(16,24,40,.22);display:flex;padding:6px;gap:2px;z-index:40;width:calc(100% - 24px);max-width:460px}
+nav.bottom a{flex:1 1 0;min-width:0;font-weight:700;font-size:13px;padding:8px 2px;border-radius:999px;color:var(--ink);white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;text-decoration:none}
+nav.bottom a .nicon{font-size:19px;line-height:1}
+nav.bottom a.active{background:var(--navy);color:#fff}
+@media(min-width:820px){nav.bottom{display:none}.wrap{padding-bottom:60px}}
+</style></head><body>
+<div class="wrap">
+<header class="top"><a class="logo" href="index.html" aria-label="AppShelfo home">🗄️</a>
+<div class="brand"><h1>AppShelfo</h1><p class="status">Owner approval page</p></div></header>
+<main>
+<section class="card" id="adminCard">
+<h2>Owner Admin — Approval</h2>
+<p id="adminInfo">Check ho raha hai…</p>
+<div class="msg" id="msg"></div>
+<div id="pendingList"></div>
+</section>
+<section class="card" id="resetCard" hidden>
+<h2>🔑 Password reset requests</h2>
+<p>Jo user password bhool gaya hai, uska code yahan dikhega. Code sirf usi user ko batao jiska email hai.</p>
+<div id="resetList"></div>
+</section>
+<section class="card" id="commentsCard" hidden>
+<h2>💬 Pending comments</h2>
+<p>Rating ke saath aaye comments. Approve karne par comment shelf par dikhega, reject karne par nahi dikhega.</p>
+<div id="commentsList"></div>
+</section>
+</main>
+</div>
+<nav class="bottom" aria-label="Neeche wala menu"><a href="index.html" class=""><span class="nicon">🏠</span>Home</a><a href="submit.html" class=""><span class="nicon">➕</span>App daalo</a><a href="login.html" class=""><span class="nicon">👤</span>Login</a><a href="admin.html" class="active" id="adminLink" hidden><span class="nicon">👑</span>Admin</a></nav>
+<script>
+const API="https://appshelfo-api.musehaath.workers.dev";
+async function api(path,opts={}){
+  const res=await fetch(API+path,{credentials:"include",headers:{"Content-Type":"application/json"},...opts});
+  let data={}; try{data=await res.json()}catch(e){}
+  if(!res.ok) throw new Error(data.error||"Kuch gadbad ho gayi. Phir try karo.");
+  return data;
+}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showMsg(el,text,ok){el.textContent=text;el.className="msg "+(ok?"ok":"err");}
+function fmtDate(v){
+ if(!v) return "";
+ const d=new Date(String(v).replace(" ","T"));
+ if(isNaN(d)) return String(v);
+ return d.toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"});
+}
+
+const msg=document.getElementById("msg");
+
+async function act(path,id,text,reload){
+ try{await api(path,{method:"POST",body:JSON.stringify({id:Number(id)})});showMsg(msg,text,true);await reload();}
+ catch(e){showMsg(msg,e.message,false);}
+}
+
+async function loadPending(){
+ const list=document.getElementById("pendingList");
+ let d;
+ try{d=await api("/api/admin/pending");}
+ catch(e){list.innerHTML="<p style='margin-top:16px'>Pending cheezein load nahi ho paayi: "+esc(e.message)+"</p>";return;}
+ if(!d.submissions||!d.submissions.length){list.innerHTML="<p style='margin-top:16px'>Koi pending cheez nahi hai. Sab saaf hai! 🎉</p>";return;}
+ list.innerHTML=d.submissions.map(s=>{
+  const fileUrl=s.fileUrl||s.downloadUrl||"";
+  return `<div class="item">
+  <h3>${s.iconUrl?`<img class="thumb" src="${esc(s.iconUrl)}" alt="" onerror="this.hidden=true">`:esc(s.icon||"📦")+" "}${esc(s.name)}</h3><p>${esc(s.description)}</p>
+  <span class="pill">${esc(s.type)}</span>${s.category?`<span class="pill cat">${esc(s.category)}</span>`:""}${s.version?`<span class="pill">Version ${esc(s.version)}</span>`:""}${s.size?`<span class="pill">${esc(s.size)}</span>`:""}
+  ${s.screenshotUrl?`<a href="${esc(s.screenshotUrl)}" target="_blank" rel="noopener"><img class="shot" src="${esc(s.screenshotUrl)}" alt="Screenshot" onerror="this.hidden=true"></a>`:""}
+  <p style="margin-top:10px">Bhejne wala: ${esc(s.user_name||"")} (${esc(s.user_email||"")})</p>
+  ${s.link?`<p>Link: <a href="${esc(s.link)}" target="_blank" rel="noopener" style="text-decoration:underline;word-break:break-all">${esc(s.link)}</a></p>`:""}
+  ${s.fileId?`<p>📎 Upload hui file${fileUrl?`: <a href="${esc(fileUrl)}" target="_blank" rel="noopener" style="text-decoration:underline">file kholo / download karo</a>`:""}<br><span style="color:var(--muted);font-size:13px">File ID: ${esc(s.fileId)}</span></p>`:""}
+  ${!s.link&&!s.fileId?"<p>⚠️ Na link hai, na file — approve karne se pehle soch lo.</p>":""}
+  <div class="row">
+   <button class="btn small orange" data-approve="${s.id}">✅ Approve karo</button>
+   <button class="btn small light" data-reject="${s.id}">❌ Reject karo</button>
+  </div></div>`;
+ }).join("");
+ list.querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>act("/api/admin/approve",b.dataset.approve,"Approve ho gaya — shelf par aa gaya.",loadPending));
+ list.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>act("/api/admin/reject",b.dataset.reject,"Reject kar diya.",loadPending));
+}
+
+async function loadResetRequests(){
+ const list=document.getElementById("resetList");
+ let d;
+ try{d=await api("/api/admin/reset-requests");}
+ catch(e){list.innerHTML="<p style='margin-top:16px'>Reset requests load nahi ho paayi: "+esc(e.message)+"</p>";return;}
+ const requests=d.requests||d.resetRequests||d.items||[];
+ if(!requests.length){list.innerHTML="<p style='margin-top:16px'>Koi password reset request nahi hai. 🎉</p>";return;}
+ list.innerHTML=requests.map(r=>`<div class="item">
+  <h3>${esc(r.name||r.user_name||"User")}</h3>
+  <p>Email: ${esc(r.email||r.user_email||"")}</p>
+  ${r.created_at?`<p>Maanga gaya: ${esc(fmtDate(r.created_at))}</p>`:""}
+  <p><span class="code">${esc(r.code||"—")}</span></p>
+  <p style="margin-top:8px">Ye code upar wale email wale user ko hi batao.</p>
+ </div>`).join("");
+}
+
+async function loadComments(){
+ const list=document.getElementById("commentsList");
+ let d;
+ try{d=await api("/api/admin/comments");}
+ catch(e){list.innerHTML="<p style='margin-top:16px'>Pending comments load nahi ho paaye: "+esc(e.message)+"</p>";return;}
+ const comments=d.comments||[];
+ if(!comments.length){list.innerHTML="<p style='margin-top:16px'>Koi pending comment nahi hai. 🎉</p>";return;}
+ list.innerHTML=comments.map(c=>`<div class="item">
+  <h3>${esc(c.name||c.user_name||"User")} <span style="color:#f59e0b">${"⭐".repeat(Math.max(0,Math.min(5,Number(c.stars)||0)))}</span></h3>
+  ${c.itemKey||c.item_key?`<p>Cheez: ${esc(c.itemName||c.item_name||c.itemKey||c.item_key)}</p>`:""}
+  ${c.comment?`<p style="margin-top:6px">“${esc(c.comment)}”</p>`:"<p style='margin-top:6px'>(sirf rating, comment nahi)</p>"}
+  ${c.created_at?`<p style="margin-top:6px">${esc(fmtDate(c.created_at))}</p>`:""}
+  <div class="row">
+   <button class="btn small orange" data-comment-approve="${c.id}">✅ Approve karo</button>
+   <button class="btn small light" data-comment-reject="${c.id}">❌ Reject karo</button>
+  </div></div>`).join("");
+ list.querySelectorAll("[data-comment-approve]").forEach(b=>b.onclick=()=>act("/api/admin/comment-approve",b.dataset.commentApprove,"Comment approve ho gaya — shelf par dikhega.",loadComments));
+ list.querySelectorAll("[data-comment-reject]").forEach(b=>b.onclick=()=>act("/api/admin/comment-reject",b.dataset.commentReject,"Comment reject kar diya.",loadComments));
+}
+
+(async()=>{
+ try{
+  const d=await api("/api/me");
+  if(!d.user.isAdmin){document.getElementById("adminInfo").innerHTML="Ye page sirf owner ke liye hai. Tum login ho lekin admin nahi ho.";return;}
+  document.getElementById("adminLink").hidden=false;
+  document.getElementById("adminInfo").textContent="Namaste Owner! Neeche pending cheezein, password reset requests aur pending comments hain — check karke approve ya reject karo.";
+  document.getElementById("resetCard").hidden=false;
+  document.getElementById("commentsCard").hidden=false;
+  await Promise.all([loadPending(),loadResetRequests(),loadComments()]);
+ }catch(e){
+  document.getElementById("adminInfo").innerHTML='Pehle owner wale email se <a href="login.html" style="text-decoration:underline">login karo</a>, phir ye page khulega.';
+ }
+})();
+</script>
+</body></html>

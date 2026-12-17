@@ -33,8 +33,26 @@ content:
             - { value: photo, label: Photo }
             - { value: video, label: Video }
             - { value: link, label: Link }
+      - name: category
+        label: Category
+        type: select
+        options:
+          values:
+            - { value: Tools, label: Tools }
+            - { value: Games, label: Games }
+            - { value: Education, label: Education }
+            - { value: Entertainment, label: Entertainment }
+            - { value: Business, label: Business }
+            - { value: Health, label: Health }
+            - { value: Other, label: Other }
       - name: icon
         label: Icon (ek emoji daalo — jaise 📱 🌐 🎬)
+        type: string
+      - name: iconUrl
+        label: Icon photo ka link (agar hai — emoji ke badle ye photo dikhegi)
+        type: string
+      - name: screenshotUrl
+        label: Screenshot ka link (agar hai — detail page par dikhega)
         type: string
       - name: badge
         label: Badge (chhota label — jaise Naya app taiyaar hai)
