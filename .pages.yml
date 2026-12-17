@@ -1,0 +1,61 @@
+# AppShelfo admin panel (Pages CMS) ki setting
+# Ye file GitHub repo ke sabse upar (root) mein rehti hai.
+# Pages CMS isse samajhta hai ki kaunsi file edit karni hai aur form mein kya dikhana hai.
+
+media:
+  input: uploads
+  output: /uploads
+
+content:
+  - name: items
+    label: Shelf ki cheezein
+    type: file
+    path: data/items.json
+    list: true
+    fields:
+      - name: id
+        label: ID (chhota English naam, bina space ke — jaise muse-haath)
+        type: string
+        required: true
+      - name: name
+        label: Naam
+        type: string
+        required: true
+      - name: type
+        label: Kya hai ye
+        type: select
+        required: true
+        options:
+          values:
+            - { value: app, label: App (download hoga) }
+            - { value: website, label: Website (khulegi) }
+            - { value: file, label: File }
+            - { value: photo, label: Photo }
+            - { value: video, label: Video }
+            - { value: link, label: Link }
+      - name: icon
+        label: Icon (ek emoji daalo — jaise 📱 🌐 🎬)
+        type: string
+      - name: badge
+        label: Badge (chhota label — jaise Naya app taiyaar hai)
+        type: string
+      - name: description
+        label: Varnan (ek-do line mein batao ye kya karta hai)
+        type: text
+      - name: version
+        label: Version (jaise 2.9)
+        type: string
+      - name: size
+        label: Size (jaise 1.2 MB)
+        type: string
+      - name: downloadUrl
+        label: Download / Use link (APK ke liye GitHub Releases ka link yahan paste karo)
+        type: string
+      - name: installSteps
+        label: Install kaise karein (har step alag line mein jodo)
+        type: string
+        list: true
+      - name: permissions
+        label: Permissions ki jaankari (har baat alag jodo)
+        type: string
+        list: true

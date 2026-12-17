@@ -2,6 +2,7 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
+<meta name="google-site-verification" content="P8JlOObAFd93Aj-7al_akgIBgUcYJgotHtEoXinlO8E" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AppShelfo — Mere banaye Apps aur Websites download karo</title>
 <meta name="description" content="AppShelfo par mere banaye hue apps download karo, websites use karo, aur files, photos, videos aur links dekho — sab ek hi jagah, Hindi mein aasan jaankari ke saath.">
@@ -72,8 +73,9 @@
   footer{margin-top:36px;text-align:center;color:var(--muted);font-size:14px;line-height:1.8}
   footer a{text-decoration:underline}
   /* Floating bottom nav (phone) */
-  nav.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:#fff;border-radius:999px;box-shadow:0 14px 36px rgba(16,24,40,.22);display:flex;padding:7px;gap:4px;z-index:40;max-width:94vw}
-  nav.bottom button{border:0;background:transparent;font:inherit;font-weight:700;font-size:14.5px;padding:10px 16px;border-radius:999px;cursor:pointer;color:var(--ink);white-space:nowrap}
+  nav.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:#fff;border-radius:999px;box-shadow:0 14px 36px rgba(16,24,40,.22);display:flex;padding:6px;gap:2px;z-index:40;width:calc(100% - 24px);max-width:460px;box-sizing:border-box}
+  nav.bottom button{flex:1 1 0;min-width:0;border:0;background:transparent;font:inherit;font-weight:700;font-size:13px;padding:8px 2px;border-radius:999px;cursor:pointer;color:var(--ink);white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+  nav.bottom button .nicon{font-size:19px;line-height:1}
   nav.bottom button.active{background:var(--navy);color:#fff}
   /* Detail view */
   .detail{display:none}
@@ -159,67 +161,15 @@
 </div>
 
 <nav class="bottom" aria-label="Neeche wala menu">
-  <button type="button" data-filter="sab" class="active">🏠 Home</button>
-  <button type="button" data-filter="app">📱 Apps</button>
-  <button type="button" data-filter="website">🌐 Websites</button>
-  <button type="button" data-filter="file">📁 Files</button>
+  <button type="button" data-filter="sab" class="active"><span class="nicon" aria-hidden="true">🏠</span>Home</button>
+  <button type="button" data-filter="app"><span class="nicon" aria-hidden="true">📱</span>Apps</button>
+  <button type="button" data-filter="website"><span class="nicon" aria-hidden="true">🌐</span>Websites</button>
+  <button type="button" data-filter="file"><span class="nicon" aria-hidden="true">📁</span>Files</button>
 </nav>
 
 <script>
-/* ============================================================
-   YAHAN APNI CHEEZEIN DAALO (items ki list)
-   ------------------------------------------------------------
-   Nayi cheez jodne ke liye neeche ek naya { ... } block copy karke
-   naam, varnan wagera badal do.
-
-   downloadUrl: jab GitHub Releases par APK/file daal do, to wahan
-   se mila download link yahan quotes ke andar paste kar do.
-   Link khaali ("") rahega to button par "Jald aa raha hai" dikhega.
-   Website/link ke liye wahi field mein website ka pura link daalo.
-
-   type ke option: "app", "website", "file", "photo", "video", "link"
-   ============================================================ */
-const ITEMS = [
-  {
-    id: "muse-haath",
-    name: "Muse Haath",
-    type: "app",
-    icon: "🎙️",
-    badge: "Naya app taiyaar hai",
-    description: "Bolkar phone chalao, Hindi voice se — app kholo, tap, swipe aur type karwao.",
-    version: "2.9",
-    size: "1.2 MB",
-    downloadUrl: "",   /* <-- GitHub Releases ka download link yahan paste karo */
-    installSteps: [
-      "Download pura hone par file par tap karo.",
-      "Agar phone poochhe to is browser ke liye \"Install unknown apps\" ki ijazat do (Settings mein milegi).",
-      "Play Protect kuch kahe to \"More details\" dabakar \"Install anyway\" chuno.",
-      "App kholo, microphone aur notification ki ijazat do.",
-      "Settings mein jaakar Accessibility mein Muse Haath on karo, Autostart on karo aur Battery saver ko \"No restrictions\" par rakho.",
-      "Apna wake word chuno, phir bolkar hukum do — jaise \"torch jalao\" ya \"phone check karo\"."
-    ],
-    permissions: [
-      "Microphone — tumhari awaaz sunne ke liye.",
-      "Accessibility — tumhare kehne par tap, swipe aur type karne ke liye.",
-      "Internet — AI se jawab laane ke liye.",
-      "Notification — app chalu hai ye batane ke liye.",
-      "Ye app banking, UPI, password ya OTP ko haath nahi lagata."
-    ]
-  }
-  /* ,{
-    id: "meri-website",
-    name: "Meri Website",
-    type: "website",
-    icon: "🌐",
-    badge: "",
-    description: "Website ka chhota sa varnan yahan likho.",
-    version: "",
-    size: "",
-    downloadUrl: "https://example.com/",
-    installSteps: [],
-    permissions: []
-  } */
-];
+/* Items ab data/items.json mein hain — admin panel (Pages CMS) wahi file badalta hai. */
+let ITEMS = [];
 
 const CATEGORIES = [
   { key: "sab",     label: "Sab",      icon: "🗄️" },
@@ -347,7 +297,22 @@ document.addEventListener("click", (e) => {
 $("#searchForm").addEventListener("submit", (e) => e.preventDefault());
 $("#searchInput").addEventListener("input", (e) => { searchText = e.target.value.trim(); renderCards(); });
 
-render();
+async function loadItems(){
+  try{
+    const res = await fetch("data/items.json", {cache:"no-cache"});
+    if(!res.ok) throw new Error("items load fail");
+    const data = await res.json();
+    ITEMS = Array.isArray(data) ? data : [];
+    render();
+  }catch(e){
+    renderChips();
+    $("#featureCard").innerHTML = "<p>Shelf ki cheezein load nahi ho paayi. Internet check karke page phir se kholo.</p>";
+    $("#cards").innerHTML = "";
+    $("#empty").hidden = false;
+    $("#empty").innerHTML = "Cheezein load nahi ho paayi.<br>Page refresh karke phir dekho. 🙂";
+  }
+}
+loadItems();
 </script>
 </body>
 </html>
