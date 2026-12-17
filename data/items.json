@@ -1,0 +1,28 @@
+[
+    {
+        "badge": "Naya app taiyaar hai",
+        "description": "Bolkar phone chalao, Hindi voice se \u2014 app kholo, tap, swipe aur type karwao.",
+        "downloadUrl": "",
+        "icon": "\ud83c\udf99\ufe0f",
+        "id": "muse-haath",
+        "installSteps": [
+            "Download pura hone par file par tap karo.",
+            "Agar phone poochhe to is browser ke liye \"Install unknown apps\" ki ijazat do (Settings mein milegi).",
+            "Play Protect kuch kahe to \"More details\" dabakar \"Install anyway\" chuno.",
+            "App kholo, microphone aur notification ki ijazat do.",
+            "Settings mein jaakar Accessibility mein Muse Haath on karo, Autostart on karo aur Battery saver ko \"No restrictions\" par rakho.",
+            "Apna wake word chuno, phir bolkar hukum do \u2014 jaise \"torch jalao\" ya \"phone check karo\"."
+        ],
+        "name": "Muse Haath",
+        "permissions": [
+            "Microphone \u2014 tumhari awaaz sunne ke liye.",
+            "Accessibility \u2014 tumhare kehne par tap, swipe aur type karne ke liye.",
+            "Internet \u2014 AI se jawab laane ke liye.",
+            "Notification \u2014 app chalu hai ye batane ke liye.",
+            "Ye app banking, UPI, password ya OTP ko haath nahi lagata."
+        ],
+        "size": "1.2 MB",
+        "type": "app",
+        "version": "2.9"
+    }
+]
