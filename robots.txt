@@ -1,0 +1,6 @@
+# AppShelfo — robots.txt
+# Asal domain milne par neeche wali Sitemap line mein domain badal dena.
+User-agent: *
+Allow: /
+
+Sitemap: https://appshelfo.pages.dev/sitemap.xml
