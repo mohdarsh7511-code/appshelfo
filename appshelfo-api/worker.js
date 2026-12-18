@@ -3,7 +3,8 @@ const ALLOWED_ORIGIN = "https://appshelfo.pages.dev";
 const TYPES = ["app","website","file","photo","video","link"];
 const CATEGORIES = ["tools","games","education","entertainment","business","health","other"];
 const MAX_FILE = 25*1024*1024;
-const FILE_EXTS = ["apk","zip","pdf","png","jpg","jpeg","webp","gif","mp4","mp3","txt"];
+const FILE_EXTS = ["apk","exe","msi","zip","pdf","png","jpg","jpeg","webp","gif","mp4","mp3","txt"];
+const PLATFORMS = ["android","windows","website","file"];
 const SESSION_DAYS = 30;
 
 function corsHeaders(req){
@@ -67,19 +68,73 @@ async function getSessionUser(env, req){
   if(!token) return null;
   const tokenHash = await sha256hex(token);
   const row = await env.DB.prepare(
-    "SELECT u.id, u.email, u.name, u.email_verified, s.expires_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?"
+    "SELECT u.id, u.email, u.name, u.email_verified, u.referral_code, u.points, u.premium_until, s.expires_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?"
   ).bind(tokenHash).first();
   if(!row) return null;
   if(row.expires_at < Math.floor(Date.now()/1000)){
     await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(tokenHash).run();
     return null;
   }
-  return {id:row.id, email:row.email, name:row.name||"", emailVerified:!!row.email_verified, tokenHash};
+  return {id:row.id, email:row.email, name:row.name||"", emailVerified:!!row.email_verified, referralCode:row.referral_code||"", points:row.points||0, premiumUntil:row.premium_until||0, tokenHash};
 }
 function isAdmin(env, user){
   if(!user || !env.ADMIN_EMAIL) return false;
   const email = String(user.email || "").trim().toLowerCase();
   return String(env.ADMIN_EMAIL).split(",").map(e => e.trim().toLowerCase()).filter(Boolean).includes(email);
+}
+// ---------- Dost ko bulao (referral): cash nahi, points + Premium badge ----------
+const REF_POINTS = 50;
+const REF_PREMIUM_DAYS = 30;
+function cleanRef(v){ return typeof v==="string" ? v.trim().toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,16) : ""; }
+function makeReferralCode(){
+  const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const bytes=crypto.getRandomValues(new Uint8Array(8));
+  return [...bytes].map(b=>chars[b%chars.length]).join("");
+}
+async function ensureReferralCode(env, userId, existing){
+  if(existing) return existing;
+  const row=await env.DB.prepare("SELECT referral_code FROM users WHERE id=?").bind(userId).first();
+  if(row && row.referral_code) return row.referral_code;
+  for(let i=0;i<8;i++){
+    const code=makeReferralCode();
+    try{
+      const res=await env.DB.prepare("UPDATE users SET referral_code=? WHERE id=? AND (referral_code='' OR referral_code IS NULL)").bind(code,userId).run();
+      if(res.meta.changes) return code;
+      const again=await env.DB.prepare("SELECT referral_code FROM users WHERE id=?").bind(userId).first();
+      if(again && again.referral_code) return again.referral_code;
+    }catch(e){ /* code takra gaya, dusra banao */ }
+  }
+  return "";
+}
+async function referralInfo(env, user){
+  const code=await ensureReferralCode(env,user.id,user.referralCode||user.referral_code||"");
+  const row=await env.DB.prepare("SELECT points,premium_until FROM users WHERE id=?").bind(user.id).first();
+  const cnt=await env.DB.prepare("SELECT COUNT(*) c FROM referrals WHERE referrer_id=?").bind(user.id).first();
+  const points=row?row.points||0:0, premiumUntil=row?row.premium_until||0:0;
+  return {referralCode:code, referralLink:code?ALLOWED_ORIGIN+"/invite.html?ref="+code:"",
+    points, premiumUntil, isPremium:premiumUntil>Math.floor(Date.now()/1000),
+    referralCount:cnt?cnt.c||0:0, rewardPoints:REF_POINTS, rewardPremiumDays:REF_PREMIUM_DAYS};
+}
+async function publicUser(env, user){
+  const r=await referralInfo(env,user);
+  return {id:user.id,email:user.email,name:user.name||"",emailVerified:!!(user.emailVerified||user.email_verified),
+    isAdmin:isAdmin(env,user),...r};
+}
+async function awardReferral(env, newUserId, rawCode){
+  const code=cleanRef(rawCode||"");
+  if(code.length<4) return null;
+  const referrer=await env.DB.prepare("SELECT id FROM users WHERE referral_code=?").bind(code).first();
+  if(!referrer || referrer.id===newUserId) return null;
+  const now=Math.floor(Date.now()/1000);
+  try{
+    await env.DB.prepare("INSERT INTO referrals(referrer_id,referee_id,created_at) VALUES(?,?,?)").bind(referrer.id,newUserId,now).run();
+  }catch(e){ return null; } // pehle se inaam mil chuka hai
+  const add=REF_PREMIUM_DAYS*86400;
+  await env.DB.prepare("UPDATE users SET referred_by=? WHERE id=?").bind(referrer.id,newUserId).run();
+  for(const uid of [referrer.id,newUserId]){
+    await env.DB.prepare("UPDATE users SET points=COALESCE(points,0)+?, premium_until=CASE WHEN COALESCE(premium_until,0)>? THEN premium_until+? ELSE ? END WHERE id=?")
+      .bind(REF_POINTS,now,add,now+add,uid).run();
+  }
+  return {points:REF_POINTS,premiumDays:REF_PREMIUM_DAYS};
 }
 async function createSession(env, userId){
   const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
@@ -101,6 +156,20 @@ function validHttpUrl(u){
   try{ const x=new URL(u); return x.protocol==="https:" || x.protocol==="http:"; }catch{ return false; }
 }
 
+function badLink(u, platform){
+  if(!u) return false;
+  try{
+    const x=new URL(u); const host=x.hostname.toLowerCase();
+    if(x.protocol!=="https:" && x.protocol!=="http:") return true;
+    if(/^(\d{1,3}\.){3}\d{1,3}$/.test(host)) return true;
+    const blocked=["bit.ly","tinyurl.com","t.co","goo.gl","rb.gy","cutt.ly","shorturl.at","is.gd","v.gd"];
+    if(blocked.includes(host)) return true;
+    if(/\.(bat|cmd|scr|ps1|vbs|js|jar|dmg)$/i.test(x.pathname)) return true;
+    if(/\.(exe|msi)$/i.test(x.pathname) && platform!=="windows") return true;
+    if(/(free[-_]?robux|free[-_]?vbucks|phishing|verify[-_]?your[-_]?password)/i.test(u)) return true;
+    return false;
+  }catch{ return true; }
+}
 async function readJson(req){
   try{ return await req.json(); }catch{ return null; }
 }
@@ -114,21 +183,56 @@ async function ensureSchema(env){
     "CREATE TABLE IF NOT EXISTS files(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,filename TEXT NOT NULL,content_type TEXT DEFAULT '',size INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at INTEGER NOT NULL)",
     "CREATE TABLE IF NOT EXISTS file_chunks(file_id INTEGER NOT NULL,idx INTEGER NOT NULL,data BLOB NOT NULL,PRIMARY KEY(file_id,idx))",
     "CREATE TABLE IF NOT EXISTS password_resets(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,code_hash TEXT NOT NULL,expires_at INTEGER NOT NULL,used INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,item_key TEXT NOT NULL,item_name TEXT DEFAULT '',reason TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at INTEGER NOT NULL,UNIQUE(user_id,item_key))",
     "CREATE TABLE IF NOT EXISTS email_codes(id INTEGER PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,code_hash TEXT NOT NULL,expires_at INTEGER NOT NULL,used INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS referrals(id INTEGER PRIMARY KEY AUTOINCREMENT,referrer_id INTEGER NOT NULL,referee_id INTEGER NOT NULL UNIQUE,created_at INTEGER NOT NULL)",
   ];
   for(const q of stmts) await env.DB.prepare(q).run();
   const cols=[
     ["submissions","category","TEXT DEFAULT 'other'"],["submissions","icon_url","TEXT DEFAULT ''"],
-    ["submissions","screenshot_url","TEXT DEFAULT ''"],["submissions","file_id","INTEGER"],
+    ["submissions","screenshot_url","TEXT DEFAULT ''"],["submissions","file_id","INTEGER"],["submissions","platform","TEXT DEFAULT 'android'"],
     ["users","email_verified","INTEGER NOT NULL DEFAULT 0"],["users","google_id","TEXT DEFAULT ''"],
+    ["users","referral_code","TEXT DEFAULT ''"],["users","referred_by","INTEGER"],
+    ["users","points","INTEGER NOT NULL DEFAULT 0"],["users","premium_until","INTEGER NOT NULL DEFAULT 0"],
   ];
   for(const [t,c,d] of cols){
     const {results}=await env.DB.prepare(`PRAGMA table_info(${t})`).all();
     if(!results.some(r=>r.name===c)) await env.DB.prepare(`ALTER TABLE ${t} ADD COLUMN ${c} ${d}`).run();
   }
+  await env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_referral_code ON users(referral_code) WHERE referral_code<>''").run();
   schemaReady=true;
 }
 function makeCode(){ return String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)); }
+function emailConfigured(env){ return !!((env.BREVO_API_KEY||env.RESEND_API_KEY) && env.EMAIL_FROM); }
+// Code user ke email par bhejo. Brevo (muft, bina domain ke sender email verify karke chalta hai)
+// ya Resend (domain verify chahiye). Key env mein na ho to false, purana admin wala raasta chalega.
+async function sendCodeEmail(env, to, code, kind){
+  if(!emailConfigured(env)) return false;
+  const fromName = env.EMAIL_FROM_NAME || "AppShelfo";
+  const subject = kind==="reset" ? "AppShelfo password reset code" : "AppShelfo email pushti code";
+  const line = kind==="reset"
+    ? "Tumhara password reset code hai. Ye 1 ghante tak chalega."
+    : "Tumhara email pushti code hai. Ye 24 ghante tak chalega.";
+  const text = "Namaste,\n\n"+line+"\n\nCode: "+code+"\n\nAgar ye tumne nahi maanga tha to is email ko chhod do, tumhara account surakshit hai.\n\n- AppShelfo";
+  const html = "<div style='font-family:sans-serif;max-width:480px;margin:auto;padding:24px'>"
+    +"<h2 style='color:#101828'>AppShelfo</h2><p>"+line+"</p>"
+    +"<p style='font-size:32px;font-weight:bold;letter-spacing:6px;color:#101828;background:#fff4e8;padding:16px;text-align:center;border-radius:12px'>"+code+"</p>"
+    +"<p style='color:#666'>Agar ye tumne nahi maanga tha to is email ko chhod do, tumhara account surakshit hai.</p></div>";
+  try{
+    let r;
+    if(env.BREVO_API_KEY){
+      r = await fetch("https://api.brevo.com/v3/smtp/email",{method:"POST",
+        headers:{"api-key":env.BREVO_API_KEY,"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({sender:{email:env.EMAIL_FROM,name:fromName},to:[{email:to}],subject,textContent:text,htmlContent:html})});
+    } else {
+      r = await fetch("https://api.resend.com/emails",{method:"POST",
+        headers:{"Authorization":"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json"},
+        body:JSON.stringify({from:fromName+" <"+env.EMAIL_FROM+">",to:[to],subject,text,html})});
+    }
+    return r.ok;
+  }catch(e){ return false; }
+}
+
 async function itemStats(env, keys){
   const out={};
   for(const k of keys) out[k]={downloads:0,ratingAvg:0,ratingCount:0};
@@ -155,11 +259,13 @@ export default {
 
       if(path === "/api/config" && req.method==="GET"){
         return json(req,{ok:true,googleEnabled:!!(env.GOOGLE_CLIENT_ID&&env.GOOGLE_CLIENT_SECRET),
-          upi: env.UPI_ID ? {id:env.UPI_ID,name:env.UPI_NAME||"AppShelfo"} : null});
+          upi: env.UPI_ID ? {id:env.UPI_ID,name:env.UPI_NAME||"AppShelfo"} : null,
+          referral:{points:REF_POINTS,premiumDays:REF_PREMIUM_DAYS}});
       }
       if(path === "/api/auth/google" && req.method==="GET"){
         if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET) return err(req,"Google login abhi chalu nahi hai.",501);
-        const state=hex(crypto.getRandomValues(new Uint8Array(16)));
+        const ref=cleanRef(url.searchParams.get("ref")||"");
+        const state=hex(crypto.getRandomValues(new Uint8Array(16)))+(ref?"."+ref:"");
         const u=new URL("https://accounts.google.com/o/oauth2/v2/auth");
         u.searchParams.set("client_id",env.GOOGLE_CLIENT_ID);
         u.searchParams.set("redirect_uri",url.origin+"/api/auth/google/callback");
@@ -181,6 +287,7 @@ export default {
         if(!ur.ok||!validEmail(ud.email||"")) return err(req,"Google account ki jaankari nahi mili.",401);
         const email=String(ud.email).toLowerCase(); const now=Math.floor(Date.now()/1000);
         let user=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
+        const isNewUser=!user; let reward=null;
         if(!user){
           const {hash,salt}=await hashPassword(hex(crypto.getRandomValues(new Uint8Array(24))));
           const res=await env.DB.prepare("INSERT INTO users(email,name,password_hash,salt,created_at,email_verified,google_id) VALUES(?,?,?,?,?,1,?)")
@@ -189,8 +296,10 @@ export default {
         } else {
           await env.DB.prepare("UPDATE users SET email_verified=1,google_id=? WHERE id=?").bind(String(ud.sub||""),user.id).run();
         }
+        await ensureReferralCode(env,user.id,"");
+        if(isNewUser) reward=await awardReferral(env,user.id,(state.split(".")[1]||""));
         const token=await createSession(env,user.id);
-        return new Response(null,{status:302,headers:{Location:ALLOWED_ORIGIN+"/submit.html","Set-Cookie":sessionCookie(token)}});
+        return new Response(null,{status:302,headers:{Location:ALLOWED_ORIGIN+(reward?"/invite.html?reward=1":"/submit.html"),"Set-Cookie":sessionCookie(token)}});
       }
       if(path === "/api/forgot-password" && req.method==="POST"){
         if(!await rateLimit(env,req,"forgot",5,3600)) return err(req,"Bahut zyada koshish ho gayi. Thodi der baad phir try karo.",429);
@@ -203,12 +312,19 @@ export default {
             await env.DB.prepare("UPDATE password_resets SET used=1 WHERE user_id=? AND used=0").bind(user.id).run();
             await env.DB.prepare("INSERT INTO password_resets(user_id,code_hash,expires_at,created_at) VALUES(?,?,?,?)")
               .bind(user.id,await sha256hex(code),now+3600,now).run();
-            // Email service free mein nahi hai: code owner ke admin page par dikhta hai, owner pehchan pakki karke user ko deta hai.
-            await env.DB.prepare("INSERT INTO rate_limits(key,count,window_start) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET count=excluded.count,window_start=excluded.window_start")
-              .bind("resetcode:"+user.id,Number(code),now).run();
+            // Code pehle user ke email par bhejo. Email na jaye to hi admin page wala purana raasta.
+            const sent = await sendCodeEmail(env,email,code,"reset");
+            if(sent){
+              await env.DB.prepare("DELETE FROM rate_limits WHERE key=?").bind("resetcode:"+user.id).run();
+            } else {
+              await env.DB.prepare("INSERT INTO rate_limits(key,count,window_start) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET count=excluded.count,window_start=excluded.window_start")
+                .bind("resetcode:"+user.id,Number(code),now).run();
+            }
           }
         }
-        return json(req,{ok:true,message:"Agar is email se account hai to reset code taiyaar ho gaya hai. Code ke liye AppShelfo owner se sampark karo, phir neeche code daalkar naya password banao."});
+        return json(req,{ok:true,emailSent:emailConfigured(env),message:emailConfigured(env)
+          ? "Agar is email se account hai to code tumhare email par bhej diya gaya hai. Email dekho (spam folder bhi), code neeche daalkar naya password banao."
+          : "Agar is email se account hai to reset code taiyaar ho gaya hai. Code ke liye AppShelfo owner se sampark karo, phir neeche code daalkar naya password banao."});
       }
       if(path === "/api/reset-password" && req.method==="POST"){
         if(!await rateLimit(env,req,"reset",10,3600)) return err(req,"Bahut zyada koshish ho gayi. Thodi der baad phir try karo.",429);
@@ -238,9 +354,14 @@ export default {
           await env.DB.prepare("UPDATE email_codes SET used=1 WHERE user_id=? AND used=0").bind(user.id).run();
           await env.DB.prepare("INSERT INTO email_codes(user_id,code_hash,expires_at,created_at) VALUES(?,?,?,?)")
             .bind(user.id,await sha256hex(c),now+86400,now).run();
+          const sent = await sendCodeEmail(env,user.email,c,"verify");
+          if(sent){
+            await env.DB.prepare("DELETE FROM rate_limits WHERE key=?").bind("verifycode:"+user.id).run();
+            return json(req,{ok:true,emailSent:true,message:"Code tumhare email par bhej diya gaya hai. Email dekho (spam folder bhi), code yahan daalkar verify kar lo."});
+          }
           await env.DB.prepare("INSERT INTO rate_limits(key,count,window_start) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET count=excluded.count,window_start=excluded.window_start")
             .bind("verifycode:"+user.id,Number(c),now).run();
-          return json(req,{ok:true,message:"Pushti code taiyaar hai. Email service abhi nahi hai, isliye code owner ke admin page par dikhega — owner se code lekar yahan daalo."});
+          return json(req,{ok:true,emailSent:false,message:"Pushti code taiyaar hai. Email abhi chalu nahi hai, isliye code owner ke admin page par dikhega — owner se code lekar yahan daalo."});
         }
         if(!/^\d{6}$/.test(code)) return err(req,"6 ank ka code daalo, ya code maangne ke liye request bhejo.");
         const row=await env.DB.prepare("SELECT id,expires_at FROM email_codes WHERE user_id=? AND code_hash=? AND used=0 ORDER BY created_at DESC LIMIT 1")
@@ -259,13 +380,22 @@ export default {
         if(!file||typeof file==="string") return err(req,"File chuno.");
         const filename=cleanStr(file.name,180)||"file";
         const ext=(filename.split(".").pop()||"").toLowerCase();
-        if(!FILE_EXTS.includes(ext)) return err(req,"Ye file type nahi chalega. APK, ZIP, PDF, photo, video ya MP3 daalo.");
+        if(!FILE_EXTS.includes(ext)) return err(req,"Ye file type nahi chalega. APK, Windows EXE/MSI, ZIP, PDF, photo, video ya MP3 daalo.");
         if(file.size<=0||file.size>MAX_FILE) return err(req,"File 25 MB se chhoti rakho.");
+        const buf=new Uint8Array(await file.arrayBuffer());
+        // Suraksha: file ke andar ka asal nishaan extension se milna chahiye (nakli naam wali file rukegi)
+        const head=buf.slice(0,8);
+        const isMZ=head[0]===0x4d&&head[1]===0x5a;
+        const isOLE=head[0]===0xd0&&head[1]===0xcf&&head[2]===0x11&&head[3]===0xe0;
+        const isZIP=head[0]===0x50&&head[1]===0x4b;
+        if(ext==="exe"&&!isMZ) return err(req,"Ye asal Windows EXE file nahi lag rahi. Sahi file chuno.");
+        if(ext==="msi"&&!isOLE) return err(req,"Ye asal Windows MSI file nahi lag rahi. Sahi file chuno.");
+        if((ext==="apk"||ext==="zip")&&!isZIP) return err(req,"Ye file kharab ya nakli lag rahi hai. Sahi file chuno.");
         const now=Math.floor(Date.now()/1000);
         const res=await env.DB.prepare("INSERT INTO files(user_id,filename,content_type,size,status,created_at) VALUES(?,?,?,?,'pending',?)")
           .bind(user.id,filename,cleanStr(file.type,120),file.size,now).run();
         const fileId=res.meta.last_row_id;
-        const buf=new Uint8Array(await file.arrayBuffer()); const CH=400*1024;
+        const CH=400*1024;
         for(let i=0,idx=0;i<buf.length;i+=CH,idx++){
           await env.DB.prepare("INSERT INTO file_chunks(file_id,idx,data) VALUES(?,?,?)").bind(fileId,idx,buf.slice(i,i+CH)).run();
         }
@@ -336,8 +466,11 @@ export default {
         const res = await env.DB.prepare("INSERT INTO users(email,name,password_hash,salt,created_at) VALUES(?,?,?,?,?)")
           .bind(email,name,hash,salt,now).run();
         const userId = res.meta.last_row_id;
+        await ensureReferralCode(env,userId,"");
+        const reward = await awardReferral(env,userId,b.ref||b.referralCode||"");
         const token = await createSession(env,userId);
-        return json(req,{ok:true,user:{id:userId,email,name,isAdmin:isAdmin(env,{email})}},200,{ "Set-Cookie": sessionCookie(token) });
+        const user = await publicUser(env,{id:userId,email,name,emailVerified:false});
+        return json(req,{ok:true,user,referralReward:reward},200,{ "Set-Cookie": sessionCookie(token) });
       }
 
       // ---------- Login ----------
@@ -347,12 +480,12 @@ export default {
         const email = cleanStr(b.email,254).toLowerCase();
         const password = typeof b.password==="string" ? b.password : "";
         if(!validEmail(email) || !password) return err(req,"Email aur password daalo.");
-        const user = await env.DB.prepare("SELECT id,email,name,password_hash,salt FROM users WHERE email=?").bind(email).first();
+        const user = await env.DB.prepare("SELECT id,email,name,password_hash,salt,email_verified,referral_code,points,premium_until FROM users WHERE email=?").bind(email).first();
         if(!user) return err(req,"Email ya password galat hai.",401);
         const {hash} = await hashPassword(password, user.salt);
         if(!timingSafeEqual(hash, user.password_hash)) return err(req,"Email ya password galat hai.",401);
         const token = await createSession(env,user.id);
-        return json(req,{ok:true,user:{id:user.id,email:user.email,name:user.name||"",isAdmin:isAdmin(env,user)}},200,{ "Set-Cookie": sessionCookie(token) });
+        return json(req,{ok:true,user:await publicUser(env,{...user,referralCode:user.referral_code})},200,{ "Set-Cookie": sessionCookie(token) });
       }
 
       // ---------- Logout ----------
@@ -366,7 +499,14 @@ export default {
       if(path === "/api/me" && req.method==="GET"){
         const user = await getSessionUser(env,req);
         if(!user) return err(req,"Login nahi hai.",401);
-        return json(req,{ok:true,user:{id:user.id,email:user.email,name:user.name,emailVerified:!!user.emailVerified,isAdmin:isAdmin(env,user)}});
+        return json(req,{ok:true,user:await publicUser(env,user)});
+      }
+
+      // ---------- Dost ko bulao ----------
+      if(path === "/api/referral" && req.method==="GET"){
+        const user = await getSessionUser(env,req);
+        if(!user) return err(req,"Login nahi hai.",401);
+        return json(req,{ok:true,referral:await referralInfo(env,user)});
       }
 
       // ---------- Submit ----------
@@ -374,6 +514,9 @@ export default {
         const user = await getSessionUser(env,req);
         if(!user) return err(req,"Pehle login karo, phir apna app/website daalo.",401);
         if(!await rateLimit(env,req,"submit",20,3600)) return err(req,"Bahut zyada submit ho gaya. Thodi der baad phir try karo.",429);
+        const dayAgo=Math.floor(Date.now()/1000)-86400;
+        const today=await env.DB.prepare("SELECT COUNT(*) c FROM submissions WHERE user_id=? AND created_at>?").bind(user.id,dayAgo).first();
+        if(today && today.c>=5) return err(req,"Ek din mein 5 se zyada cheezein nahi bhej sakte. Kal phir try karo.",429);
         const b = await readJson(req); if(!b) return err(req,"Galat data bheja gaya.");
         const name = cleanStr(b.name,100);
         const type = cleanStr(b.type,20).toLowerCase();
@@ -381,6 +524,8 @@ export default {
         const link = cleanStr(b.link || b.downloadUrl, 2000);
         const icon = cleanStr(b.icon,16) || "📦";
         const category = CATEGORIES.includes(cleanStr(b.category,30).toLowerCase()) ? cleanStr(b.category,30).toLowerCase() : "other";
+        let platform = cleanStr(b.platform,20).toLowerCase();
+        if(!PLATFORMS.includes(platform)) platform = (type==="website"||type==="link") ? "website" : (type==="app" ? "android" : "file");
         const iconUrl = cleanStr(b.iconUrl,2000); const screenshotUrl = cleanStr(b.screenshotUrl,2000);
         const fileId = Number(b.fileId)||null;
         const version = cleanStr(b.version,40);
@@ -388,18 +533,22 @@ export default {
         if(name.length < 2) return err(req,"Naam daalo (kam se kam 2 akshar).");
         if(!TYPES.includes(type)) return err(req,"Type chuno: app, website, file, photo, video ya link.");
         if(description.length < 10) return err(req,"Varnan thoda bada likho (kam se kam 10 akshar) taaki log samjhein ye kya hai.");
-        if(iconUrl && !validHttpUrl(iconUrl)) return err(req,"Icon photo ka sahi link daalo.");
-        if(screenshotUrl && !validHttpUrl(screenshotUrl)) return err(req,"Screenshot ka sahi link daalo.");
+        if(link && badLink(link, platform)) return err(req,"Ye link surakshit nahi lag raha. Seedha asal download/website link daalo, chhota (short) link nahi chalega.");
+        if(iconUrl && (!validHttpUrl(iconUrl)||badLink(iconUrl))) return err(req,"Icon photo ka sahi link daalo.");
+        if(screenshotUrl && (!validHttpUrl(screenshotUrl)||badLink(screenshotUrl))) return err(req,"Screenshot ka sahi link daalo.");
         let finalLink = link;
         if(fileId){
           const f=await env.DB.prepare("SELECT id,filename,size FROM files WHERE id=? AND user_id=?").bind(fileId,user.id).first();
           if(!f) return err(req,"Upload ki hui file nahi mili. Phir se upload karo.");
+          const fext=(String(f.filename).split(".").pop()||"").toLowerCase();
+          if((fext==="exe"||fext==="msi")&&platform!=="windows") return err(req,"Windows file ke liye platform Windows chuno.");
+          if(fext==="apk"&&platform==="windows") return err(req,"APK Android ki file hai — platform Android chuno ya Windows file daalo.");
           finalLink = url.origin + "/api/files/" + fileId;
         } else if(!validHttpUrl(link)) return err(req,"Sahi link daalo, ya file upload karo.");
         const now = Math.floor(Date.now()/1000);
         const res = await env.DB.prepare(
-          "INSERT INTO submissions(user_id,name,type,description,link,icon,version,size,status,created_at,category,icon_url,screenshot_url,file_id) VALUES(?,?,?,?,?,?,?,?,'pending',?,?,?,?,?)"
-        ).bind(user.id,name,type,description,finalLink,icon,version,size,now,category,iconUrl,screenshotUrl,fileId).run();
+          "INSERT INTO submissions(user_id,name,type,description,link,icon,version,size,status,created_at,category,icon_url,screenshot_url,file_id,platform) VALUES(?,?,?,?,?,?,?,?,'pending',?,?,?,?,?,?)"
+        ).bind(user.id,name,type,description,finalLink,icon,version,size,now,category,iconUrl,screenshotUrl,fileId,platform).run();
         return json(req,{ok:true,id:res.meta.last_row_id,status:"pending",
           message:"Mil gaya! Owner ke approve karte hi ye shelf par dikhega."});
       }
@@ -409,7 +558,7 @@ export default {
         const user = await getSessionUser(env,req);
         if(!user) return err(req,"Login nahi hai.",401);
         const {results} = await env.DB.prepare(
-          "SELECT id,name,type,category,description,link,icon,icon_url,screenshot_url,file_id,version,size,status,created_at FROM submissions WHERE user_id=? ORDER BY created_at DESC LIMIT 100"
+          "SELECT id,name,type,platform,category,description,link,icon,icon_url,screenshot_url,file_id,version,size,status,created_at FROM submissions WHERE user_id=? ORDER BY created_at DESC LIMIT 100"
         ).bind(user.id).all();
         return json(req,{ok:true,submissions:results});
       }
@@ -417,16 +566,40 @@ export default {
       // ---------- Approved (public) ----------
       if(path === "/api/approved" && req.method==="GET"){
         const {results} = await env.DB.prepare(
-          "SELECT s.id,s.name,s.type,s.category,s.description,s.link,s.icon,s.icon_url,s.screenshot_url,s.file_id,s.version,s.size,s.created_at,u.name AS owner_name FROM submissions s JOIN users u ON u.id=s.user_id WHERE s.status='approved' ORDER BY s.created_at DESC LIMIT 200"
+          "SELECT s.id,s.name,s.type,s.platform,s.category,s.description,s.link,s.icon,s.icon_url,s.screenshot_url,s.file_id,s.version,s.size,s.created_at,s.user_id,u.name AS owner_name,u.premium_until AS owner_premium_until FROM submissions s JOIN users u ON u.id=s.user_id WHERE s.status='approved' ORDER BY s.created_at DESC LIMIT 200"
         ).all();
         const stats = await itemStats(env, results.map(r=>"user-"+r.id));
         const items = results.map(r=>({
-          id:"user-"+r.id, name:r.name, type:r.type, category:r.category||"other", description:r.description,
+          id:"user-"+r.id, name:r.name, type:r.type, platform:r.platform||"android", category:r.category||"other", description:r.description,
           downloadUrl:r.link, icon:r.icon||"📦", iconUrl:r.icon_url||"", screenshotUrl:r.screenshot_url||"",
-          version:r.version||"", size:r.size||"", badge:"", installSteps:[], permissions:[], ownerName:r.owner_name||"",
+          version:r.version||"", size:r.size||"", badge:"", installSteps:[], permissions:[], ownerName:r.owner_name||"", ownerPremium:(r.owner_premium_until||0)>Math.floor(Date.now()/1000), userId:r.user_id, createdAt:r.created_at,
           downloads:stats["user-"+r.id]?.downloads||0, ratingAvg:stats["user-"+r.id]?.ratingAvg||0, ratingCount:stats["user-"+r.id]?.ratingCount||0
         }));
         return json(req,{ok:true,items});
+      }
+
+      if(path === "/api/report" && req.method==="POST"){
+        const user=await getSessionUser(env,req); if(!user) return err(req,"Report karne ke liye pehle login karo.",401);
+        if(!await rateLimit(env,req,"report",20,3600)) return err(req,"Bahut zyada report ho gayi. Thodi der baad try karo.",429);
+        const b=await readJson(req); if(!b) return err(req,"Galat data bheja gaya.");
+        const itemKey=cleanStr(b.itemKey,120); const itemName=cleanStr(b.itemName,100); const reason=cleanStr(b.reason,500);
+        if(!itemKey||reason.length<5) return err(req,"Report ki wajah thodi saaf likho (kam se kam 5 akshar).");
+        const now=Math.floor(Date.now()/1000);
+        await env.DB.prepare("INSERT INTO reports(user_id,item_key,item_name,reason,status,created_at) VALUES(?,?,?,?,'pending',?) ON CONFLICT(user_id,item_key) DO UPDATE SET item_name=excluded.item_name,reason=excluded.reason,status='pending',created_at=excluded.created_at")
+          .bind(user.id,itemKey,itemName,reason,now).run();
+        return json(req,{ok:true,message:"Report mil gayi. Owner check karke sahi kadam lega. Dhanyavaad!"});
+      }
+      if(path === "/api/developer" && req.method==="GET"){
+        const uid=Number(url.searchParams.get("userId"));
+        if(!Number.isInteger(uid)||uid<=0) return err(req,"Developer nahi mila.",404);
+        const dev=await env.DB.prepare("SELECT id,name,created_at,points,premium_until FROM users WHERE id=?").bind(uid).first();
+        if(!dev) return err(req,"Developer nahi mila.",404);
+        const {results}=await env.DB.prepare(
+          "SELECT s.id,s.name,s.type,s.platform,s.category,s.description,s.link,s.icon,s.icon_url,s.screenshot_url,s.version,s.size,s.created_at FROM submissions s WHERE s.user_id=? AND s.status='approved' ORDER BY s.created_at DESC LIMIT 200"
+        ).bind(uid).all();
+        const stats=await itemStats(env,results.map(r=>"user-"+r.id));
+        return json(req,{ok:true,developer:{id:dev.id,name:dev.name||"AppShelfo developer",joinedAt:dev.created_at,points:dev.points||0,isPremium:(dev.premium_until||0)>Math.floor(Date.now()/1000)},
+          items:results.map(r=>({id:"user-"+r.id,name:r.name,type:r.type,platform:r.platform||"android",category:r.category||"other",description:r.description,downloadUrl:r.link,icon:r.icon||"📦",iconUrl:r.icon_url||"",screenshotUrl:r.screenshot_url||"",version:r.version||"",size:r.size||"",createdAt:r.created_at,downloads:stats["user-"+r.id]?.downloads||0,ratingAvg:stats["user-"+r.id]?.ratingAvg||0,ratingCount:stats["user-"+r.id]?.ratingCount||0}))});
       }
 
       // ---------- Admin ----------
@@ -435,15 +608,53 @@ export default {
         if(!user) return err(req,"Login nahi hai.",401);
         if(!isAdmin(env,user)) return err(req,"Ye sirf owner ke liye hai.",403);
 
+        if(path === "/api/admin/stats" && req.method==="GET"){
+          const q=async(sql)=>{const r=await env.DB.prepare(sql).first();return r?Number(r.c||0):0;};
+          return json(req,{ok:true,stats:{
+            users:await q("SELECT COUNT(*) c FROM users"),
+            submissions:await q("SELECT COUNT(*) c FROM submissions"),
+            pending:await q("SELECT COUNT(*) c FROM submissions WHERE status='pending'"),
+            approved:await q("SELECT COUNT(*) c FROM submissions WHERE status='approved'"),
+            downloads:await q("SELECT COALESCE(SUM(count),0) c FROM download_counts"),
+            reports:await q("SELECT COUNT(*) c FROM reports WHERE status='pending'"),
+            referrals:await q("SELECT COUNT(*) c FROM referrals")
+          }});
+        }
+        if(path === "/api/admin/reports" && req.method==="GET"){
+          const {results}=await env.DB.prepare(
+            "SELECT r.id,r.item_key,r.item_name,r.reason,r.status,r.created_at,u.email AS user_email,u.name AS user_name FROM reports r JOIN users u ON u.id=r.user_id WHERE r.status='pending' ORDER BY r.created_at ASC LIMIT 100"
+          ).all();
+          return json(req,{ok:true,reports:results});
+        }
+        if(path === "/api/admin/report-dismiss" && req.method==="POST"){
+          const b=await readJson(req); if(!b) return err(req,"Galat data bheja gaya.");
+          const id=Number(b.id); if(!Number.isInteger(id)||id<=0) return err(req,"Sahi id bhejo.");
+          const res=await env.DB.prepare("UPDATE reports SET status='dismissed' WHERE id=?").bind(id).run();
+          if(!res.meta.changes) return err(req,"Report nahi mili.",404);
+          return json(req,{ok:true,id,status:"dismissed"});
+        }
+        if(path === "/api/admin/remove-item" && req.method==="POST"){
+          const b=await readJson(req); if(!b) return err(req,"Galat data bheja gaya.");
+          const key=cleanStr(b.itemKey,120);
+          const m=key.match(/^user-(\d+)$/);
+          if(!m) return err(req,"Ye item yahan se nahi hat sakta. Shelf ki apni cheez Pages CMS se hatao.");
+          const id=Number(m[1]);
+          const sub=await env.DB.prepare("SELECT file_id FROM submissions WHERE id=?").bind(id).first();
+          if(!sub) return err(req,"Item nahi mila.",404);
+          await env.DB.prepare("UPDATE submissions SET status='rejected' WHERE id=?").bind(id).run();
+          if(sub.file_id) await env.DB.prepare("UPDATE files SET status='rejected' WHERE id=?").bind(sub.file_id).run();
+          await env.DB.prepare("UPDATE reports SET status='actioned' WHERE item_key=? AND status='pending'").bind(key).run();
+          return json(req,{ok:true,itemKey:key,status:"removed"});
+        }
         if(path === "/api/admin/pending" && req.method==="GET"){
           const {results} = await env.DB.prepare(
-            "SELECT s.id,s.name,s.type,s.category,s.description,s.link,s.icon,s.icon_url,s.screenshot_url,s.file_id,s.version,s.size,s.status,s.created_at,u.email AS user_email,u.name AS user_name FROM submissions s JOIN users u ON u.id=s.user_id WHERE s.status='pending' ORDER BY s.created_at ASC LIMIT 200"
+            "SELECT s.id,s.name,s.type,s.platform,s.category,s.description,s.link,s.icon,s.icon_url,s.screenshot_url,s.file_id,s.version,s.size,s.status,s.created_at,u.email AS user_email,u.name AS user_name FROM submissions s JOIN users u ON u.id=s.user_id WHERE s.status='pending' ORDER BY s.created_at ASC LIMIT 200"
           ).all();
           return json(req,{ok:true,submissions:results});
         }
         if(path === "/api/admin/all" && req.method==="GET"){
           const {results} = await env.DB.prepare(
-            "SELECT s.id,s.name,s.type,s.category,s.description,s.link,s.icon,s.icon_url,s.screenshot_url,s.file_id,s.version,s.size,s.status,s.created_at,u.email AS user_email,u.name AS user_name FROM submissions s JOIN users u ON u.id=s.user_id ORDER BY s.created_at DESC LIMIT 200"
+            "SELECT s.id,s.name,s.type,s.platform,s.category,s.description,s.link,s.icon,s.icon_url,s.screenshot_url,s.file_id,s.version,s.size,s.status,s.created_at,u.email AS user_email,u.name AS user_name FROM submissions s JOIN users u ON u.id=s.user_id ORDER BY s.created_at DESC LIMIT 200"
           ).all();
           return json(req,{ok:true,submissions:results});
         }
