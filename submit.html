@@ -49,7 +49,12 @@ nav.bottom a{flex:1 1 0;min-width:0;font-weight:700;font-size:13px;padding:8px 2
 nav.bottom a .nicon{font-size:19px;line-height:1}
 nav.bottom a.active{background:var(--navy);color:#fff}
 @media(min-width:820px){nav.bottom{display:none}.wrap{padding-bottom:60px}}
-</style></head><body>
+</style><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/theme.css">
+<script src="/app.js" defer></script>
+</head><body>
 <div class="wrap">
 <header class="top"><a class="logo" href="index.html" aria-label="AppShelfo home">🗄️</a>
 <div class="brand"><h1>AppShelfo</h1><p class="status">Apni cheez shelf par bhejo</p></div></header>
@@ -67,6 +72,14 @@ nav.bottom a.active{background:var(--navy);color:#fff}
 <label for="sname">Naam</label><input id="sname" required maxlength="100" placeholder="Jaise: Mera Torch App">
 <label for="stype">Type</label>
 <select id="stype"><option value="app">App</option><option value="website">Website</option><option value="file">File</option><option value="photo">Photo</option><option value="video">Video</option><option value="link">Link</option></select>
+<label for="splatform">Platform (kis par chalega)</label>
+<select id="splatform">
+<option value="android">📱 Android app</option>
+<option value="windows">🪟 Windows / desktop app</option>
+<option value="website">🌐 Website</option>
+<option value="file">📁 File</option>
+</select>
+<p class="hint">Windows app ke liye .exe, .msi ya .zip file upload karo. Owner check karke approve karega, tabhi download chalega.</p>
 <label for="scategory">Category</label>
 <select id="scategory" required>
 <option value="">Category chuno</option>
@@ -81,8 +94,8 @@ nav.bottom a.active{background:var(--navy);color:#fff}
 <label for="sdesc">Varnan (ye kya karta hai)</label>
 <textarea id="sdesc" required rows="4" maxlength="1000" placeholder="Saaf shabdon mein batao ye app/website kya karta hai, kiske kaam ka hai."></textarea>
 <label for="sfile">File upload karo (link ke badle)</label>
-<input id="sfile" type="file" accept=".apk,.zip,.pdf,.png,.jpg,.jpeg,.webp,.mp4,.mp3,.txt">
-<p class="hint" id="fileHint">APK, ZIP, PDF, photo (PNG/JPG/WebP), MP4, MP3 ya TXT file chalegi, 25 MB tak. File chunne par size apne aap bhar jayega.</p>
+<input id="sfile" type="file" accept=".apk,.exe,.msi,.zip,.pdf,.png,.jpg,.jpeg,.webp,.mp4,.mp3,.txt">
+<p class="hint" id="fileHint">Android ke liye APK, Windows ke liye EXE/MSI/ZIP, iske alawa PDF, photo (PNG/JPG/WebP), MP4, MP3 ya TXT file chalegi, 25 MB tak. File chunne par size apne aap bhar jayega.</p>
 <label for="slink">Download / website link (agar file upload nahi kar rahe)</label>
 <input id="slink" type="url" placeholder="https://...">
 <p class="hint">Website ke liye website ka link daalo. File upload kar di hai to link khaali chhod sakte ho.</p>
@@ -110,7 +123,7 @@ nav.bottom a.active{background:var(--navy);color:#fff}
 <script>
 const API="https://appshelfo-api.musehaath.workers.dev";
 const MAX_BYTES=25*1024*1024;
-const ALLOWED_EXT=["apk","zip","pdf","png","jpg","jpeg","webp","mp4","mp3","txt"];
+const ALLOWED_EXT=["apk","exe","msi","zip","pdf","png","jpg","jpeg","webp","mp4","mp3","txt"];
 async function api(path,opts={}){
   const res=await fetch(API+path,{credentials:"include",headers:{"Content-Type":"application/json"},...opts});
   let data={}; try{data=await res.json()}catch(e){}
@@ -134,7 +147,10 @@ function formatSize(bytes){
 }
 function fileProblem(file){
  const ext=(file.name.split(".").pop()||"").toLowerCase();
- if(!ALLOWED_EXT.includes(ext)) return "Ye file type nahi chalega. Sirf APK, ZIP, PDF, PNG, JPG, WebP, MP4, MP3 ya TXT file chuno.";
+ const plat=document.getElementById("splatform").value;
+ if((ext==="exe"||ext==="msi")&&plat!=="windows") return "Ye Windows ki file hai — upar Platform mein 🪟 Windows chuno, phir file chuno.";
+ if(ext==="apk"&&plat==="windows") return "APK Android ki file hai — Windows app ke liye .exe, .msi ya .zip file chuno, ya Platform Android karo.";
+ if(!ALLOWED_EXT.includes(ext)) return "Ye file type nahi chalega. Sirf APK, EXE, MSI, ZIP, PDF, PNG, JPG, WebP, MP4, MP3 ya TXT file chuno.";
  if(file.size>MAX_BYTES) return "File bahut badi hai ("+formatSize(file.size)+"). Zyada se zyada 25 MB ki file upload ho sakti hai — chhoti file chuno ya link daalo.";
  return "";
 }
@@ -183,7 +199,7 @@ async function loadMine(){
  const list=document.getElementById("myList");
  if(!d.submissions.length){list.innerHTML="<p style='margin-top:14px'>Abhi kuch nahi bheja hai.</p>";return;}
  list.innerHTML=d.submissions.map(s=>`<div class="item"><h3>${s.iconUrl?`<img class="thumb" src="${esc(s.iconUrl)}" alt="" onerror="this.hidden=true">`:esc(s.icon||"📦")+" "}${esc(s.name)}</h3><p>${esc(s.description)}</p>
- <span class="pill">${esc(s.type)}</span>${s.category?`<span class="pill">${esc(s.category)}</span>`:""}<span class="pill ${esc(s.status)}">${esc(STATUS[s.status]||s.status)}</span></div>`).join("");
+ <span class="pill">${esc(s.type)}</span><span class="pill">${esc(({android:"📱 Android",windows:"🪟 Windows",website:"🌐 Website",file:"📁 File"})[s.platform]||"📱 Android")}</span>${s.category?`<span class="pill">${esc(s.category)}</span>`:""}<span class="pill ${esc(s.status)}">${esc(STATUS[s.status]||s.status)}</span></div>`).join("");
 }
 (async()=>{
  try{await api("/api/me");
@@ -223,6 +239,7 @@ document.getElementById("submitForm").addEventListener("submit",async e=>{
   const body={
    name:document.getElementById("sname").value.trim(),
    type:document.getElementById("stype").value,
+   platform:document.getElementById("splatform").value,
    category:document.getElementById("scategory").value,
    description:document.getElementById("sdesc").value.trim(),
    link:link,

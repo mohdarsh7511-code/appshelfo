@@ -48,7 +48,12 @@ nav.bottom a{flex:1 1 0;min-width:0;font-weight:700;font-size:13px;padding:8px 2
 nav.bottom a .nicon{font-size:19px;line-height:1}
 nav.bottom a.active{background:var(--navy);color:#fff}
 @media(min-width:820px){nav.bottom{display:none}.wrap{padding-bottom:60px}}
-</style></head><body>
+</style><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/theme.css">
+<script src="/app.js" defer></script>
+</head><body>
 <div class="wrap">
 <header class="top"><a class="logo" href="index.html" aria-label="AppShelfo home">🗄️</a>
 <div class="brand"><h1>AppShelfo</h1><p class="status">Account banao, apna app daalo</p></div></header>
@@ -79,7 +84,7 @@ nav.bottom a.active{background:var(--navy);color:#fff}
 
 <section class="sub-box" id="forgotBox" hidden>
 <h3>Password bhool gaye?</h3>
-<p>Pehle apna email daalkar code maango. Jo code mile, use neeche daalkar naya password bana lo.</p>
+<p>Pehle apna email daalkar code maango. Code tumhare email par bheja jayega (spam folder bhi dekh lena). Code neeche daalkar naya password bana lo.</p>
 <form id="forgotForm">
 <label for="forgotEmail">Email</label>
 <input id="forgotEmail" type="email" required autocomplete="email" placeholder="tumhara@email.com">
@@ -98,14 +103,26 @@ nav.bottom a.active{background:var(--navy);color:#fff}
 </section>
 
 <div class="msg" id="msg"></div>
+<div id="refBanner" class="sub-box" hidden><h3>🎉 Dost ne tumhe bulaya hai</h3><p>Naya account banao, tumhe aur tumhare dost dono ko 50 points aur 30 din ka free Premium badge milega.</p></div>
 <div id="loggedIn" hidden>
 <p style="margin-top:16px" id="who"></p>
+<section class="sub-box" id="refBox" hidden>
+<h3>👑 Dost ko bulao, dono ko Premium mile</h3>
+<p id="refLine"></p>
+<label for="refLink">Tumhara apna link</label>
+<input id="refLink" readonly value="">
+<div class="row"><button class="btn orange small" id="refCopy" type="button">Link copy karo</button>
+<a class="btn light small" id="refWa" href="#" target="_blank" rel="noopener">💬 WhatsApp par bhejo</a>
+<a class="btn light small" href="invite.html">Poora page dekho</a></div>
+<div class="msg" id="refMsg"></div>
+</section>
 <section class="sub-box" id="verifyBox" hidden>
 <h3>✉️ Email verify karo</h3>
-<p>Tumhara email abhi verify nahi hua hai. Jo code mila hai, use yahan daalkar verify kar lo.</p>
+<p>Tumhara email abhi verify nahi hua hai. Code maango, wo tumhare email par aayega. Code yahan daalkar verify kar lo.</p>
 <form id="verifyForm">
 <label for="verifyCode">Verify code</label>
 <input id="verifyCode" required autocomplete="one-time-code" placeholder="Code daalo">
+<button class="btn light" id="verifyReqBtn" type="button">Code maango</button>
 <button class="btn orange" id="verifyBtn" type="submit">Email verify karo</button>
 </form>
 <div class="msg" id="verifyMsg"></div>
@@ -116,7 +133,7 @@ nav.bottom a.active{background:var(--navy);color:#fff}
 </section>
 </main>
 </div>
-<nav class="bottom" aria-label="Neeche wala menu"><a href="index.html" class=""><span class="nicon">🏠</span>Home</a><a href="submit.html" class=""><span class="nicon">➕</span>App daalo</a><a href="login.html" class="active"><span class="nicon">👤</span>Login</a></nav>
+<nav class="bottom" aria-label="Neeche wala menu"><a href="index.html"><span class="nicon">🏠</span>Home</a><a href="tools.html"><span class="nicon">🛠️</span>Tools</a><a href="invite.html"><span class="nicon">👥</span>Dost bulao</a><a href="login.html" class="active"><span class="nicon">👤</span>Login</a></nav>
 <script>
 const API="https://appshelfo-api.musehaath.workers.dev";
 async function api(path,opts={}){
@@ -140,6 +157,14 @@ function setMode(m){mode=m;
 document.getElementById("tabLogin").onclick=()=>setMode("login");
 document.getElementById("tabSignup").onclick=()=>setMode("signup");
 
+/* Dost ka link: ?ref=CODE yaad rakho, naya account banne par dono ko inaam milega. */
+const refParam=(new URLSearchParams(location.search).get("ref")||"").trim().toUpperCase();
+if(refParam){try{localStorage.setItem("appshelfo-ref",refParam);}catch(e){}}
+let savedRef=refParam;
+try{if(!savedRef)savedRef=localStorage.getItem("appshelfo-ref")||"";}catch(e){}
+if(refParam){document.getElementById("refBanner").hidden=false;setMode("signup");}
+if(new URLSearchParams(location.search).get("mode")==="signup")setMode("signup");
+
 /* Google button sirf config mein googleEnabled true ho tab dikhao. */
 (async()=>{
  try{
@@ -147,7 +172,7 @@ document.getElementById("tabSignup").onclick=()=>setMode("signup");
   if(!res.ok) return;
   const d=await res.json();
   if(d&&d.googleEnabled){
-   document.getElementById("googleBtn").href=API+"/api/auth/google";
+   document.getElementById("googleBtn").href=API+"/api/auth/google"+(savedRef?"?ref="+encodeURIComponent(savedRef):"");
    document.getElementById("googleBox").hidden=false;
   }
  }catch(e){}
@@ -156,7 +181,18 @@ document.getElementById("tabSignup").onclick=()=>setMode("signup");
 async function checkMe(){
  try{const d=await api("/api/me");
   document.getElementById("loggedIn").hidden=false;
-  document.getElementById("who").textContent="Login hai: "+(d.user.name||d.user.email);
+  document.getElementById("who").textContent="Login hai: "+(d.user.name||d.user.email)+(d.user.isPremium?" 👑 Premium":"");
+  if(d.user.referralLink){
+   document.getElementById("refBox").hidden=false;
+   document.getElementById("refLine").textContent="Tumhare "+(d.user.points||0)+" points hain, "+(d.user.referralCount||0)+" dost jude hain"+(d.user.isPremium&&d.user.premiumUntil?", Premium badge "+new Date(d.user.premiumUntil*1000).toLocaleDateString("hi-IN")+" tak chalu hai.":". Ek dost jude to dono ko 50 points aur 30 din Premium milega.");
+   document.getElementById("refLink").value=d.user.referralLink;
+   const txt="AppShelfo par aao, mere link se account banao — hum dono ko 50 points aur 30 din ka free Premium badge milega! "+d.user.referralLink;
+   document.getElementById("refWa").href="https://wa.me/?text="+encodeURIComponent(txt);
+   document.getElementById("refCopy").onclick=async()=>{
+     try{await navigator.clipboard.writeText(d.user.referralLink);showMsg(document.getElementById("refMsg"),"Link copy ho gaya. Ab dost ko bhej do.",true);}
+     catch(e){document.getElementById("refLink").select();document.execCommand("copy");showMsg(document.getElementById("refMsg"),"Link copy ho gaya. Ab dost ko bhej do.",true);}
+   };
+  }
   document.getElementById("verifyBox").hidden=d.user.emailVerified!==false;
   return d.user;
  }catch(e){return null;}
@@ -166,9 +202,10 @@ document.getElementById("authForm").addEventListener("submit",async e=>{
  const btn=document.getElementById("submitBtn");btn.disabled=true;
  try{
   const body={email:document.getElementById("email").value.trim(),password:document.getElementById("password").value};
-  if(mode==="signup")body.name=document.getElementById("name").value.trim();
+  if(mode==="signup"){body.name=document.getElementById("name").value.trim();if(savedRef)body.ref=savedRef;}
   const d=await api(mode==="login"?"/api/login":"/api/signup",{method:"POST",body:JSON.stringify(body)});
-  showMsg(msg,mode==="login"?"Login ho gaya! Ab apna app daal sakte ho.":"Account ban gaya! Ab apna app daal sakte ho.",true);
+  showMsg(msg,mode==="login"?"Login ho gaya! Ab apna app daal sakte ho.":(d.referralReward?"Account ban gaya! Dost ke link se aane par tumhe 50 points aur 30 din ka Premium badge mil gaya hai 👑":"Account ban gaya! Ab apna app daal sakte ho."),true);
+  if(d.referralReward){try{localStorage.removeItem("appshelfo-ref");}catch(e){}savedRef="";}
   const user=await checkMe();
   if(user&&user.emailVerified===false){
    showMsg(msg,"Login ho gaya! Pehle neeche code daalkar apna email verify kar lo.",true);
@@ -223,6 +260,16 @@ document.getElementById("resetForm").addEventListener("submit",async e=>{
 });
 
 /* Email verify (login ke baad, jab emailVerified false ho). */
+document.getElementById("verifyReqBtn").addEventListener("click",async()=>{
+ const btn=document.getElementById("verifyReqBtn");btn.disabled=true;
+ const vmsg=document.getElementById("verifyMsg");
+ try{
+  const d=await api("/api/verify-email",{method:"POST",body:JSON.stringify({code:"request"})});
+  showMsg(vmsg,d.message||"Code bhej diya gaya hai.",true);
+  document.getElementById("verifyCode").focus();
+ }catch(err){showMsg(vmsg,err.message,false);}
+ btn.disabled=false;
+});
 document.getElementById("verifyForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const btn=document.getElementById("verifyBtn");btn.disabled=true;

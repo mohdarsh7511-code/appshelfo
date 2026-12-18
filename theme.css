@@ -1,0 +1,86 @@
+/* Dark mode + PWA install button (sab page par) */
+.theme-toggle{margin-left:auto;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;font-size:21px;border:0;cursor:pointer;flex:0 0 auto}
+.install-btn{display:none;margin-left:8px;border:0;border-radius:999px;padding:12px 18px;background:#f97316;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.install-btn.show{display:inline-block}
+html[data-theme="dark"] body{background:linear-gradient(160deg,#111827 0%,#172033 45%,#0f172a 100%);color:#f3f4f6}
+html[data-theme="dark"] .feature,html[data-theme="dark"] .card,html[data-theme="dark"] .detail-card,html[data-theme="dark"] .upi,
+html[data-theme="dark"] section.card,html[data-theme="dark"] .search,html[data-theme="dark"] .tile{background:#1f2937;color:#f3f4f6}
+html[data-theme="dark"] .feature p,html[data-theme="dark"] .card p,html[data-theme="dark"] .detail-card p,html[data-theme="dark"] .status,
+html[data-theme="dark"] footer,html[data-theme="dark"] .empty,html[data-theme="dark"] .fact span,html[data-theme="dark"] details div{color:#cbd5e1}
+html[data-theme="dark"] .chip,html[data-theme="dark"] nav.desktop a,html[data-theme="dark"] .cat-row select{background:#273449;color:#f3f4f6}
+html[data-theme="dark"] .chip.active,html[data-theme="dark"] nav.bottom button.active,html[data-theme="dark"] nav.bottom a.active{background:#f97316;color:#fff}
+html[data-theme="dark"] nav.bottom{background:#1f2937}
+html[data-theme="dark"] nav.bottom button,html[data-theme="dark"] nav.bottom a{color:#f3f4f6}
+html[data-theme="dark"] .search input{color:#f3f4f6}
+html[data-theme="dark"] .pill{background:#334155;color:#e5e7eb}
+html[data-theme="dark"] .fact,html[data-theme="dark"] details,html[data-theme="dark"] .rate-box{background:#273449}
+html[data-theme="dark"] .comment{background:#1f2937}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:#111827;color:#f3f4f6;border-color:#475569}
+html[data-theme="dark"] .empty{background:rgba(31,41,55,.9)}
+html[data-theme="dark"] .back{background:#1f2937;color:#f3f4f6}
+
+/* Page idhar-udhar na hile, navigation sahi baithe */
+html,body{overflow-x:hidden!important;max-width:100vw}
+body{position:relative;touch-action:pan-y}
+*,*::before,*::after{box-sizing:border-box}
+img,video{max-width:100%}
+nav.bottom{left:12px!important;right:12px!important;transform:none!important;width:auto!important;max-width:460px!important;margin:0 auto}
+@media(min-width:820px){nav.bottom{display:none!important}}
+
+/* ===== Premium polish (sab page) ===== */
+:root{--grad:linear-gradient(135deg,#f97316,#f43f5e 55%,#8b5cf6)}
+.theme-toggle{box-shadow:0 10px 24px rgba(16,24,40,.14);transition:.2s}
+.theme-toggle:hover{transform:translateY(-1px) rotate(8deg)}
+.install-btn{background:var(--grad)!important;box-shadow:0 12px 26px rgba(244,63,94,.32)}
+.card,section.card{transition:transform .22s,box-shadow .22s}
+.btn{transition:.2s}
+.btn:hover{transform:translateY(-1px)}
+input,textarea,select{transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 4px rgba(249,115,22,.18)}
+::selection{background:#fed7aa}
+
+/* Dark mode premium */
+html[data-theme="dark"] body{background:
+  radial-gradient(900px 480px at 85% -120px,rgba(249,115,22,.22),transparent 60%),
+  radial-gradient(800px 520px at -10% 10%,rgba(139,92,246,.24),transparent 60%),
+  linear-gradient(160deg,#0b1120 0%,#111827 45%,#0f172a 100%);color:#f3f4f6}
+html[data-theme="dark"] .search{background:rgba(31,41,55,.94);border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] .suggest{background:#1f2937;border-color:rgba(255,255,255,.08)}
+html[data-theme="dark"] .suggest button{background:#1f2937;color:#f3f4f6}
+html[data-theme="dark"] .suggest button:hover{background:#273449}
+html[data-theme="dark"] .suggest .icon,html[data-theme="dark"] .card .icon,html[data-theme="dark"] .detail-card .icon{
+  background:linear-gradient(145deg,#3b2a1e,#33241f);box-shadow:inset 0 0 0 1px rgba(249,115,22,.25)}
+html[data-theme="dark"] .card,html[data-theme="dark"] .detail-card,html[data-theme="dark"] .upi{
+  background:#1c2739;border-color:rgba(255,255,255,.06);box-shadow:0 18px 42px rgba(0,0,0,.42)}
+html[data-theme="dark"] .card .by,html[data-theme="dark"] .detail-card .by{color:#fb923c}
+html[data-theme="dark"] .stat-row{color:#cbd5e1}
+html[data-theme="dark"] .stat-row .norate{color:#7d8aa0}
+html[data-theme="dark"] .stats-strip{border-color:rgba(255,255,255,.1)}
+html[data-theme="dark"] .stats-strip .st + .st{border-color:rgba(255,255,255,.1)}
+html[data-theme="dark"] .stats-strip span,html[data-theme="dark"] .sec-head .sub,html[data-theme="dark"] .sec-head .count{color:#94a3b8}
+html[data-theme="dark"] .badge{background:#3b2a1e;color:#fdba74}
+html[data-theme="dark"] .pill.cat{background:#3b2a1e;color:#fdba74}
+html[data-theme="dark"] .pill.soon{background:#3a3115;color:#fcd34d}
+html[data-theme="dark"] .btn.light{background:#273449;color:#f3f4f6}
+html[data-theme="dark"] .btn.wa{background:#14532d;color:#bbf7d0}
+html[data-theme="dark"] .card .share-mini{background:#14532d}
+html[data-theme="dark"] .hero-dots button{background:rgba(255,255,255,.28)}
+html[data-theme="dark"] .hero-dots button.active{background:#fb923c}
+html[data-theme="dark"] .cat-row label{color:#cbd5e1}
+html[data-theme="dark"] .theme-toggle{background:#273449;color:#f3f4f6}
+html[data-theme="dark"] .crown{background:#3a3115}
+html[data-theme="dark"] details,html[data-theme="dark"] .rate-box{background:#16202f}
+html[data-theme="dark"] .comment{background:#1c2739}
+html[data-theme="dark"] .shots img{background:#16202f}
+html[data-theme="dark"] ::selection{background:#7c2d12}
+
+html[data-theme="dark"] .pill.plat{background:#312e81;color:#c7d2fe}
+html[data-theme="dark"] header.top{background:rgba(17,24,39,.82)!important;border-color:rgba(255,255,255,.08)!important}
+/* Desktop par baaki page bhi chaade aur saaf (phone par koi badlaav nahi) */
+@media(min-width:820px){
+  .wrap{padding-bottom:72px!important}
+  section.card{padding:34px 38px}
+}
+@media(min-width:1080px){
+  body .wrap{max-width:980px}
+}

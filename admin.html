@@ -46,7 +46,12 @@ nav.bottom a{flex:1 1 0;min-width:0;font-weight:700;font-size:13px;padding:8px 2
 nav.bottom a .nicon{font-size:19px;line-height:1}
 nav.bottom a.active{background:var(--navy);color:#fff}
 @media(min-width:820px){nav.bottom{display:none}.wrap{padding-bottom:60px}}
-</style></head><body>
+</style><link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/theme.css">
+<script src="/app.js" defer></script>
+</head><body>
 <div class="wrap">
 <header class="top"><a class="logo" href="index.html" aria-label="AppShelfo home">🗄️</a>
 <div class="brand"><h1>AppShelfo</h1><p class="status">Owner approval page</p></div></header>
@@ -55,7 +60,12 @@ nav.bottom a.active{background:var(--navy);color:#fff}
 <h2>Owner Admin — Approval</h2>
 <p id="adminInfo">Check ho raha hai…</p>
 <div class="msg" id="msg"></div>
-<div id="pendingList"></div>
+<div id="statsBox" style="margin-top:16px"></div><div id="pendingList"></div>
+</section>
+<section class="card" id="reportsCard" hidden>
+<h2>🚩 User reports</h2>
+<p>Logo ne jin cheezon ki report ki hai. Galat cheez ho to shelf se hata do, sahi ho to report band kar do.</p>
+<div id="reportsList"></div>
 </section>
 <section class="card" id="resetCard" hidden>
 <h2>🔑 Password reset requests</h2>
@@ -104,7 +114,7 @@ async function loadPending(){
   const fileUrl=s.fileUrl||s.downloadUrl||"";
   return `<div class="item">
   <h3>${s.iconUrl?`<img class="thumb" src="${esc(s.iconUrl)}" alt="" onerror="this.hidden=true">`:esc(s.icon||"📦")+" "}${esc(s.name)}</h3><p>${esc(s.description)}</p>
-  <span class="pill">${esc(s.type)}</span>${s.category?`<span class="pill cat">${esc(s.category)}</span>`:""}${s.version?`<span class="pill">Version ${esc(s.version)}</span>`:""}${s.size?`<span class="pill">${esc(s.size)}</span>`:""}
+  <span class="pill">${esc(s.type)}</span><span class="pill">${esc(({android:"📱 Android",windows:"🪟 Windows",website:"🌐 Website",file:"📁 File"})[s.platform]||"📱 Android")}</span>${s.category?`<span class="pill cat">${esc(s.category)}</span>`:""}${s.version?`<span class="pill">Version ${esc(s.version)}</span>`:""}${s.size?`<span class="pill">${esc(s.size)}</span>`:""}
   ${s.screenshotUrl?`<a href="${esc(s.screenshotUrl)}" target="_blank" rel="noopener"><img class="shot" src="${esc(s.screenshotUrl)}" alt="Screenshot" onerror="this.hidden=true"></a>`:""}
   <p style="margin-top:10px">Bhejne wala: ${esc(s.user_name||"")} (${esc(s.user_email||"")})</p>
   ${s.link?`<p>Link: <a href="${esc(s.link)}" target="_blank" rel="noopener" style="text-decoration:underline;word-break:break-all">${esc(s.link)}</a></p>`:""}
@@ -119,6 +129,33 @@ async function loadPending(){
  list.querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>act("/api/admin/reject",b.dataset.reject,"Reject kar diya.",loadPending));
 }
 
+async function loadStats(){
+ const box=document.getElementById("statsBox");
+ try{const d=await api("/api/admin/stats");const x=d.stats||{};
+  const card=(v,l)=>`<div class="item" style="flex:1;min-width:120px;text-align:center;margin-top:0"><h3 style="font-size:26px">${Number(v||0)}</h3><p>${l}</p></div>`;
+  box.innerHTML='<div class="row" style="margin-top:0">'+card(x.users,"Kul user")+card(x.submissions,"Kul submission")+card(x.pending,"Pending")+card(x.downloads,"Kul download")+card(x.reports,"Pending report")+"</div>";
+ }catch(e){box.innerHTML="<p>Ginati load nahi ho paayi.</p>";}
+}
+async function loadReports(){
+ const list=document.getElementById("reportsList");
+ let d; try{d=await api("/api/admin/reports");}catch(e){list.innerHTML="<p style='margin-top:16px'>Reports load nahi ho paayi.</p>";return;}
+ const reports=d.reports||[];
+ if(!reports.length){list.innerHTML="<p style='margin-top:16px'>Koi report nahi hai. 🎉</p>";return;}
+ list.innerHTML=reports.map(r=>`<div class="item">
+  <h3>🚩 ${esc(r.item_name||r.item_key)}</h3><p>${esc(r.reason)}</p>
+  <p style="margin-top:8px">Report karne wala: ${esc(r.user_name||"")} (${esc(r.user_email||"")})</p>
+  ${r.created_at?`<p>${esc(fmtDate(r.created_at))}</p>`:""}
+  <div class="row">
+   <button class="btn small orange" data-remove-item="${esc(r.item_key)}">🗑️ Shelf se hatao</button>
+   <button class="btn small light" data-report-dismiss="${r.id}">Report band karo</button>
+  </div></div>`).join("");
+ list.querySelectorAll("[data-report-dismiss]").forEach(b=>b.onclick=()=>act("/api/admin/report-dismiss",b.dataset.reportDismiss,"Report band kar di.",async()=>{await Promise.all([loadReports(),loadStats()]);}));
+ list.querySelectorAll("[data-remove-item]").forEach(b=>b.onclick=async()=>{
+   try{await api("/api/admin/remove-item",{method:"POST",body:JSON.stringify({itemKey:b.dataset.removeItem})});
+   showMsg(msg,"Cheez shelf se hata di.",true);await Promise.all([loadReports(),loadStats(),loadPending()]);}
+   catch(e){showMsg(msg,e.message,false);}
+ });
+}
 async function loadResetRequests(){
  const list=document.getElementById("resetList");
  let d;
@@ -162,8 +199,9 @@ async function loadComments(){
   document.getElementById("adminLink").hidden=false;
   document.getElementById("adminInfo").textContent="Namaste Owner! Neeche pending cheezein, password reset requests aur pending comments hain — check karke approve ya reject karo.";
   document.getElementById("resetCard").hidden=false;
+  document.getElementById("reportsCard").hidden=false;
   document.getElementById("commentsCard").hidden=false;
-  await Promise.all([loadPending(),loadResetRequests(),loadComments()]);
+  await Promise.all([loadStats(),loadPending(),loadReports(),loadResetRequests(),loadComments()]);
  }catch(e){
   document.getElementById("adminInfo").innerHTML='Pehle owner wale email se <a href="login.html" style="text-decoration:underline">login karo</a>, phir ye page khulega.';
  }

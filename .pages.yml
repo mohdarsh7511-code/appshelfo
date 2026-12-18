@@ -33,6 +33,15 @@ content:
             - { value: photo, label: Photo }
             - { value: video, label: Video }
             - { value: link, label: Link }
+      - name: platform
+        label: Platform (kis par chalega)
+        type: select
+        options:
+          values:
+            - { value: android, label: 📱 Android }
+            - { value: windows, label: 🪟 Windows / desktop }
+            - { value: website, label: 🌐 Website }
+            - { value: file, label: 📁 File }
       - name: category
         label: Category
         type: select
@@ -54,6 +63,10 @@ content:
       - name: screenshotUrl
         label: Screenshot ka link (agar hai — detail page par dikhega)
         type: string
+      - name: screenshots
+        label: Screenshot ke link (kataar mein dikhenge — har screenshot alag jodo)
+        type: string
+        list: true
       - name: badge
         label: Badge (chhota label — jaise Naya app taiyaar hai)
         type: string
@@ -67,7 +80,7 @@ content:
         label: Size (jaise 1.2 MB)
         type: string
       - name: downloadUrl
-        label: Download / Use link (APK ke liye GitHub Releases ka link yahan paste karo)
+        label: Download / Use link (APK ya Windows EXE/MSI/ZIP ke liye GitHub Releases ka link yahan paste karo)
         type: string
       - name: installSteps
         label: Install kaise karein (har step alag line mein jodo)

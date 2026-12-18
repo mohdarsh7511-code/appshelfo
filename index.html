@@ -7,7 +7,6 @@
 <title>AppShelfo — Mere banaye Apps aur Websites download karo</title>
 <meta name="description" content="AppShelfo par mere banaye hue apps download karo, websites use karo, aur files, photos, videos aur links dekho — sab ek hi jagah, Hindi mein aasan jaankari ke saath.">
 <meta name="robots" content="index, follow">
-<!-- Asal domain milne par neeche wala URL badal dena (abhi placeholder hai) -->
 <link rel="canonical" href="https://appshelfo.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AppShelfo">
@@ -18,128 +17,320 @@
 <meta name="theme-color" content="#101828">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  :root{--navy:#101828;--orange:#f97316;--ink:#1a2233;--muted:#667085;--card:#ffffff;--radius:24px}
+  :root{
+    --navy:#101828;--orange:#f97316;--orange2:#fb923c;--ink:#141c2e;--muted:#667085;
+    --card:#ffffff;--radius:26px;--line:rgba(16,24,40,.08);
+    --shadow:0 10px 30px rgba(16,24,40,.09);--shadow-lg:0 22px 50px rgba(16,24,40,.16);
+    --grad:linear-gradient(135deg,#f97316,#f43f5e 55%,#8b5cf6);
+  }
   html{scroll-behavior:smooth}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);
-    background:linear-gradient(160deg,#ffe8d6 0%,#fff3e6 28%,#e6f0ff 72%,#dbeafe 100%);min-height:100vh}
+    background:
+      radial-gradient(900px 480px at 85% -120px,rgba(249,115,22,.28),transparent 60%),
+      radial-gradient(800px 520px at -10% 10%,rgba(139,92,246,.20),transparent 60%),
+      linear-gradient(160deg,#ffe8d6 0%,#fff6ec 30%,#eef4ff 72%,#dbeafe 100%);
+    min-height:100vh;-webkit-font-smoothing:antialiased}
   a{color:inherit;text-decoration:none}
-  .wrap{max-width:1120px;margin:0 auto;padding:20px 18px 110px}
-  /* Header */
-  header.top{display:flex;align-items:center;gap:14px;padding:10px 2px 18px}
-  .logo{width:52px;height:52px;border-radius:16px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:26px;flex:0 0 auto}
-  .brand h1{font-size:30px;letter-spacing:-.5px;line-height:1.05}
-  .status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:14px;margin-top:4px}
+  button{font:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 18px 118px}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .rise{animation:rise .55s cubic-bezier(.2,.8,.25,1) both}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+  /* ---------- Header ---------- */
+  header.top{display:flex;align-items:center;gap:14px;padding:8px 2px 16px}
+  .logo{width:54px;height:54px;border-radius:17px;background:var(--grad);color:#fff;display:grid;place-items:center;
+    font-size:27px;flex:0 0 auto;box-shadow:0 12px 26px rgba(244,63,94,.35)}
+  .brand h1{font-size:31px;letter-spacing:-.8px;line-height:1.02;font-weight:900}
+  .brand h1 .shelf{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:14px;margin-top:4px;font-weight:600}
   .dot{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 4px rgba(34,197,94,.18)}
-  nav.desktop{margin-left:auto;display:none;gap:8px}
-  nav.desktop a{padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.75);font-weight:600;font-size:15px}
-  nav.desktop a:hover{background:#fff}
-  .crown{margin-left:auto;width:48px;height:48px;border-radius:50%;background:#fef3c7;display:grid;place-items:center;font-size:22px;border:0;cursor:pointer}
-  /* Search */
-  .search{background:var(--card);border-radius:999px;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 20px;box-shadow:0 8px 24px rgba(16,24,40,.08);margin:6px 0 16px}
-  .search input{flex:1;border:0;outline:0;font-size:16px;background:transparent;color:var(--ink);min-width:0}
-  .search button{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer;font-size:15px}
-  /* Chips + category select */
-  .chips{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none}
+  nav.desktop{margin-left:auto;display:none;gap:6px;align-items:center}
+  nav.desktop a{padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.72);font-weight:700;font-size:15px;transition:.2s}
+  nav.desktop a:hover{background:#fff;transform:translateY(-1px);box-shadow:var(--shadow)}
+  nav.desktop a.cta{background:var(--navy);color:#fff}
+  .crown{margin-left:auto;width:48px;height:48px;border-radius:50%;background:#fef3c7;display:grid;place-items:center;
+    font-size:22px;border:0;cursor:pointer;flex:0 0 auto;box-shadow:var(--shadow)}
+
+  /* ---------- Search + suggestions ---------- */
+  .search-wrap{position:relative;margin:4px 0 14px;z-index:30}
+  .search{background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-radius:999px;display:flex;align-items:center;
+    gap:10px;padding:6px 6px 6px 20px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7)}
+  .search .sicon{font-size:18px;color:var(--muted)}
+  .search input{flex:1;border:0;outline:0;font-size:16.5px;background:transparent;color:var(--ink);min-width:0;font-weight:600}
+  .search input::placeholder{color:#98a2b3;font-weight:500}
+  .search button{background:var(--navy);color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font-size:15px;transition:.2s}
+  .search button:hover{background:#1d2939}
+  .suggest{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#fff;border-radius:22px;box-shadow:var(--shadow-lg);
+    overflow:hidden;border:1px solid var(--line)}
+  .suggest[hidden]{display:none}
+  .suggest button{display:flex;align-items:center;gap:13px;width:100%;text-align:left;border:0;background:#fff;
+    padding:12px 16px;cursor:pointer;color:var(--ink)}
+  .suggest button:hover,.suggest button:focus{background:#fff7ed;outline:0}
+  .suggest .icon{width:44px;height:44px;border-radius:13px;background:#fff1e6;display:grid;place-items:center;font-size:22px;overflow:hidden;flex:0 0 auto}
+  .suggest b{display:block;font-size:15.5px}
+  .suggest span{color:var(--muted);font-size:13px}
+  .suggest .none{padding:16px;color:var(--muted);font-size:15px}
+
+  /* ---------- Chips / category / sort ---------- */
+  .chips{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .chips::-webkit-scrollbar{display:none}
-  .chip{flex:0 0 auto;border:0;cursor:pointer;border-radius:999px;padding:10px 18px;font-weight:700;font-size:15px;background:rgba(255,255,255,.85);color:var(--ink)}
-  .chip.active{background:var(--navy);color:#fff}
-  .cat-row{display:flex;align-items:center;gap:10px;margin:0 0 16px;flex-wrap:wrap}
-  .cat-row label{font-weight:700;font-size:15px}
-  .cat-row select{border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;font-size:15px;background:rgba(255,255,255,.92);color:var(--ink);box-shadow:0 6px 18px rgba(16,24,40,.07);cursor:pointer}
-  .cat-row select:focus{outline:3px solid var(--orange)}
-  /* Feature + tiles */
-  .grid-top{display:grid;gap:16px}
-  .feature{background:var(--card);border-radius:var(--radius);padding:26px;box-shadow:0 10px 30px rgba(16,24,40,.08)}
-  .badge{display:inline-block;background:#fff1e6;color:#c2410c;font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;margin-bottom:14px}
-  .feature .icon{font-size:44px;margin-bottom:10px;width:72px;height:72px;border-radius:20px;background:#fff1e6;display:grid;place-items:center;overflow:hidden}
-  .feature h2{font-size:34px;letter-spacing:-.5px;margin:4px 0 8px}
-  .feature p{color:var(--muted);font-size:16px;line-height:1.55;max-width:52ch}
-  .btn{display:inline-block;background:var(--navy);color:#fff;border:0;border-radius:999px;padding:14px 28px;font-weight:700;font-size:16px;cursor:pointer;margin-top:18px}
-  .btn:disabled{background:#98a2b3;cursor:not-allowed}
+  .chip{flex:0 0 auto;border:1px solid var(--line);cursor:pointer;border-radius:999px;padding:10px 18px;font-weight:800;
+    font-size:15px;background:rgba(255,255,255,.88);color:var(--ink);transition:.2s}
+  .chip:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+  .chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .cat-row{display:flex;align-items:center;gap:10px;margin:0 0 18px;flex-wrap:wrap}
+  .cat-row label{font-weight:800;font-size:14.5px;color:#344054}
+  .cat-row select{border:1px solid var(--line);border-radius:999px;padding:11px 16px;font:inherit;font-weight:700;
+    font-size:15px;background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 6px 18px rgba(16,24,40,.06);cursor:pointer}
+  .cat-row select:focus{outline:3px solid rgba(249,115,22,.45)}
+
+  /* ---------- Buttons ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--navy);color:#fff;border:0;
+    border-radius:999px;padding:14px 28px;font-weight:800;font-size:16px;cursor:pointer;transition:.2s;text-align:center}
+  .btn:hover{transform:translateY(-1px);box-shadow:var(--shadow-lg)}
+  .btn:active{transform:none}
+  .btn:disabled{background:#98a2b3;cursor:not-allowed;box-shadow:none;transform:none}
+  .btn.orange{background:var(--grad);box-shadow:0 14px 30px rgba(244,63,94,.32)}
   .btn.light{background:#eef2f7;color:var(--ink)}
   .btn.wa{background:#dcfce7;color:#166534}
-  .btn.small{padding:9px 18px;font-size:14px;margin-top:0}
+  .btn.small{padding:9px 18px;font-size:14px}
+  .btn.big{width:100%;padding:17px 28px;font-size:17.5px;border-radius:20px}
   .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .tile{background:var(--card);border:0;border-radius:20px;padding:20px 8px;text-align:center;cursor:pointer;box-shadow:0 6px 18px rgba(16,24,40,.06);font:inherit}
-  .tile .ticon{font-size:28px;color:var(--orange);display:block;margin-bottom:7px}
-  .tile span{font-weight:700;font-size:15px}
-  .tile.active{outline:3px solid var(--orange)}
-  /* Items */
-  section.items{margin-top:26px}
-  section.items>h2{font-size:22px;margin-bottom:14px}
+
+  /* ---------- Hero carousel ---------- */
+  .hero{position:relative;margin-bottom:8px}
+  .hero-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+    padding:4px 2px 14px;-webkit-overflow-scrolling:touch}
+  .hero-track::-webkit-scrollbar{display:none}
+  .hero-slide{scroll-snap-align:start;flex:0 0 100%;border-radius:32px;padding:30px 28px;color:#fff;position:relative;
+    overflow:hidden;box-shadow:var(--shadow-lg);min-height:238px;display:flex;flex-direction:column;justify-content:flex-end;
+    border:0;text-align:left;cursor:pointer;width:100%}
+  .hero-slide::before{content:"";position:absolute;inset:0;
+    background:radial-gradient(520px 300px at 88% -10%,rgba(255,255,255,.38),transparent 60%),
+               radial-gradient(420px 320px at -5% 115%,rgba(255,255,255,.22),transparent 60%)}
+  .hero-slide>*{position:relative}
+  .hero-slide .hbadge{align-self:flex-start;background:rgba(255,255,255,.24);backdrop-filter:blur(6px);font-weight:800;
+    font-size:13px;padding:7px 14px;border-radius:999px;margin-bottom:auto}
+  .hero-slide .hrow{display:flex;gap:18px;align-items:center;margin-top:34px}
+  .hero-slide .icon{width:84px;height:84px;border-radius:24px;background:rgba(255,255,255,.94);display:grid;place-items:center;
+    font-size:44px;overflow:hidden;flex:0 0 auto;box-shadow:0 16px 34px rgba(0,0,0,.22)}
+  .hero-slide h2{font-size:36px;letter-spacing:-.8px;line-height:1.05;font-weight:900}
+  .hero-slide p{opacity:.92;font-size:16px;line-height:1.5;margin-top:6px;max-width:56ch}
+  .hero-slide .hmeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .hero-slide .hmeta span{background:rgba(16,24,40,.34);padding:6px 13px;border-radius:999px;font-size:13.5px;font-weight:800}
+  .hero-slide .hgo{margin-top:18px;align-self:flex-start;background:#fff;color:var(--navy);font-weight:900;
+    padding:13px 26px;border-radius:999px;font-size:15.5px}
+  .hero-dots{display:flex;gap:7px;justify-content:center;padding-bottom:6px}
+  .hero-dots button{width:9px;height:9px;border-radius:999px;border:0;background:rgba(16,24,40,.22);cursor:pointer;padding:0;transition:.25s}
+  .hero-dots button.active{width:30px;background:var(--orange)}
+
+  /* ---------- Submit banner ---------- */
+  .submit-banner{margin:14px 0 6px;border-radius:var(--radius);padding:24px 26px;color:#fff;position:relative;overflow:hidden;
+    background:linear-gradient(120deg,#101828,#1e2a4a 60%,#3b2a63);box-shadow:var(--shadow-lg);
+    display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .submit-banner::after{content:"➕";position:absolute;right:6px;top:-34px;font-size:150px;opacity:.10;font-weight:900}
+  .submit-banner h2{font-size:24px;letter-spacing:-.4px}
+  .submit-banner p{opacity:.85;line-height:1.55;margin-top:5px;max-width:52ch}
+  .submit-banner .btn{margin-left:auto;position:relative;z-index:1}
+
+  /* ---------- Sections + rails ---------- */
+  section.shelf{margin-top:30px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:15px;padding:0 2px}
+  .sec-head h2{font-size:24px;letter-spacing:-.5px;font-weight:900}
+  .sec-head .sub{color:var(--muted);font-size:14.5px;font-weight:600}
+  .sec-head .count{margin-left:auto;color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
+  .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;
+    padding:4px 2px 16px;-webkit-overflow-scrolling:touch}
+  .rail::-webkit-scrollbar{display:none}
+  .rail .card{scroll-snap-align:start;flex:0 0 248px}
   .cards{display:grid;gap:14px}
-  .card{background:var(--card);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(16,24,40,.07)}
-  .card-main{display:flex;gap:16px;align-items:flex-start;text-align:left;border:0;background:transparent;font:inherit;width:100%;cursor:pointer;padding:0;color:inherit}
-  .card .icon{width:60px;height:60px;border-radius:18px;background:#fff1e6;display:grid;place-items:center;font-size:30px;flex:0 0 auto;overflow:hidden}
+
+  /* ---------- App card ---------- */
+  .card{background:var(--card);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:13px;
+    box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.65);transition:transform .22s,box-shadow .22s}
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+  .card-main{display:flex;gap:15px;align-items:flex-start;text-align:left;border:0;background:transparent;
+    width:100%;cursor:pointer;padding:0;color:inherit;min-width:0}
+  .card .icon{width:70px;height:70px;border-radius:20px;display:grid;place-items:center;font-size:35px;flex:0 0 auto;
+    overflow:hidden;background:linear-gradient(145deg,#fff1e6,#ffe4d1);box-shadow:inset 0 0 0 1px rgba(249,115,22,.14)}
   .icon img.icon-img{width:100%;height:100%;object-fit:cover;display:block}
-  .card h3{font-size:19px;margin-bottom:4px}
-  .card p{color:var(--muted);font-size:14.5px;line-height:1.5}
-  .meta{margin-top:9px;display:flex;flex-wrap:wrap;gap:7px}
-  .pill{background:#eef2f7;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;color:#344054}
+  .card h3{font-size:18.5px;letter-spacing:-.3px;line-height:1.2;overflow-wrap:anywhere}
+  .card .by{color:var(--orange);font-weight:800;font-size:13px;margin-top:3px}
+  .card p.desc{color:var(--muted);font-size:14px;line-height:1.5;margin-top:5px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .stat-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;font-size:13px;font-weight:800;color:#344054}
+  .stat-row .sep{width:4px;height:4px;border-radius:50%;background:#cbd5e1}
+  .stat-row .star{color:#f59e0b}
+  .stat-row .norate{color:#98a2b3;font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:7px}
+  .pill{background:#eef2f7;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;color:#344054}
   .pill.soon{background:#fef3c7;color:#92400e}
   .pill.cat{background:#ffe8d6;color:#9a3412}
-  .empty{background:rgba(255,255,255,.8);border-radius:var(--radius);padding:34px 22px;text-align:center;color:var(--muted);font-size:16px;line-height:1.6}
-  /* UPI donation (sirf config mein upi mile tab JS se banta hai) */
-  .upi{margin-top:26px;background:var(--card);border-radius:var(--radius);padding:26px;box-shadow:0 10px 30px rgba(16,24,40,.08);text-align:center}
-  .upi h2{font-size:24px;margin-bottom:8px}
+  .card .card-foot{margin-top:auto;display:flex;gap:9px;align-items:center}
+  .card .get{flex:1;padding:12px 16px;border-radius:16px;font-size:15px}
+  .card .share-mini{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:#dcfce7;
+    font-size:19px;flex:0 0 auto;transition:.2s}
+  .card .share-mini:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+  .empty{background:rgba(255,255,255,.85);border-radius:var(--radius);padding:38px 24px;text-align:center;
+    color:var(--muted);font-size:16px;line-height:1.65;box-shadow:var(--shadow)}
+  .empty .big-emoji{font-size:44px;display:block;margin-bottom:10px}
+
+  /* ---------- UPI ---------- */
+  .upi{margin-top:30px;background:var(--card);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);text-align:center}
+  .upi h2{font-size:24px;margin-bottom:8px;letter-spacing:-.4px}
   .upi p{color:var(--muted);line-height:1.6;font-size:15.5px}
-  .upi .upi-id{font-weight:800;font-size:17px;color:var(--ink);word-break:break-all;margin-top:10px}
-  .upi .actions{justify-content:center}
-  footer{margin-top:36px;text-align:center;color:var(--muted);font-size:14px;line-height:1.8}
-  footer a{text-decoration:underline}
-  /* Floating bottom nav (phone) */
-  nav.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:#fff;border-radius:999px;box-shadow:0 14px 36px rgba(16,24,40,.22);display:flex;padding:6px;gap:2px;z-index:40;width:calc(100% - 24px);max-width:460px;box-sizing:border-box}
-  nav.bottom button{flex:1 1 0;min-width:0;border:0;background:transparent;font:inherit;font-weight:700;font-size:13px;padding:8px 2px;border-radius:999px;cursor:pointer;color:var(--ink);white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
-  nav.bottom button .nicon{font-size:19px;line-height:1}
+  .upi .upi-id{font-weight:900;font-size:17px;color:var(--ink);word-break:break-all;margin-top:10px}
+  .upi .actions{justify-content:center;margin-top:16px}
+  footer{margin-top:40px;text-align:center;color:var(--muted);font-size:14px;line-height:1.85}
+  footer a{text-decoration:underline;font-weight:700}
+
+  /* ---------- Floating bottom nav (phone) ---------- */
+  nav.bottom{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);
+    backdrop-filter:blur(14px);border-radius:999px;box-shadow:0 18px 42px rgba(16,24,40,.24);display:flex;padding:6px;gap:2px;
+    z-index:40;max-width:460px;margin:0 auto;border:1px solid rgba(255,255,255,.7)}
+  nav.bottom button,nav.bottom a{flex:1 1 0;min-width:0;border:0;background:transparent;font-weight:800;font-size:13px;
+    padding:8px 2px;border-radius:999px;cursor:pointer;color:var(--ink);white-space:nowrap;display:flex;
+    flex-direction:column;align-items:center;gap:1px;line-height:1.15;text-decoration:none;transition:.2s}
+  nav.bottom .nicon{font-size:19px;line-height:1}
   nav.bottom button.active{background:var(--navy);color:#fff}
-  /* Detail view */
+
+  /* ---------- Detail ---------- */
   .detail{display:none}
   .detail.open{display:block}
   .home.hidden{display:none}
-  .back{width:46px;height:46px;border-radius:50%;background:#fff;border:0;font-size:20px;cursor:pointer;box-shadow:0 6px 16px rgba(16,24,40,.1)}
-  .detail-card{background:var(--card);border-radius:var(--radius);padding:28px 24px;box-shadow:0 10px 30px rgba(16,24,40,.08);margin-top:16px}
-  .detail-card .icon{font-size:52px;width:88px;height:88px;border-radius:24px;background:#fff1e6;display:grid;place-items:center;overflow:hidden}
-  .detail-card h2{font-size:32px;margin:8px 0}
-  .detail-card p{color:var(--muted);line-height:1.6;font-size:16px}
-  .screenshot{width:100%;max-height:440px;object-fit:contain;background:#f8fafc;border-radius:18px;margin-top:20px;display:block}
-  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin:22px 0}
-  .fact{background:#f8fafc;border-radius:18px;padding:16px 8px;text-align:center}
-  .fact b{display:block;font-size:17px}
-  .fact span{color:var(--muted);font-size:13px}
+  .back{width:48px;height:48px;border-radius:50%;background:#fff;border:0;font-size:21px;cursor:pointer;box-shadow:var(--shadow)}
+  .detail-card{background:var(--card);border-radius:32px;padding:30px 26px;box-shadow:var(--shadow-lg);margin-top:16px;
+    border:1px solid rgba(255,255,255,.65)}
+  .detail-head{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+  .detail-card .icon{font-size:56px;width:104px;height:104px;border-radius:28px;display:grid;place-items:center;overflow:hidden;
+    background:linear-gradient(145deg,#fff1e6,#ffe4d1);box-shadow:0 18px 36px rgba(249,115,22,.22);flex:0 0 auto}
+  .detail-card h2{font-size:36px;letter-spacing:-.8px;line-height:1.05;font-weight:900;overflow-wrap:anywhere}
+  .detail-card .by{color:var(--orange);font-weight:900;font-size:15.5px;margin-top:6px}
+  .detail-card .by a{text-decoration:underline}
+  .detail-card p{color:var(--muted);line-height:1.65;font-size:16px}
+  .badge{display:inline-block;background:#fff1e6;color:#c2410c;font-weight:800;font-size:13px;padding:7px 14px;border-radius:999px;margin-bottom:16px}
+  .stats-strip{display:grid;grid-template-columns:repeat(4,1fr);margin:26px 0 6px;border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);padding:18px 0}
+  .stats-strip .st{text-align:center;padding:0 6px}
+  .stats-strip .st + .st{border-left:1px solid var(--line)}
+  .stats-strip b{display:block;font-size:18px;letter-spacing:-.3px;overflow-wrap:anywhere}
+  .stats-strip span{color:var(--muted);font-size:12.5px;font-weight:700}
+  .detail-cta{margin:22px 0 4px;display:grid;gap:11px}
+  .shots{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;
+    padding:6px 2px 16px;-webkit-overflow-scrolling:touch;margin-top:8px}
+  .shots::-webkit-scrollbar{display:none}
+  .shots img{scroll-snap-align:start;flex:0 0 auto;width:min(240px,72vw);aspect-ratio:9/16;object-fit:cover;
+    border-radius:22px;background:#f1f5f9;box-shadow:var(--shadow)}
+  .shots img.wide{width:min(520px,88vw);aspect-ratio:16/10}
+  .detail-card h3.sec{font-size:21px;letter-spacing:-.4px;margin:26px 0 10px;font-weight:900}
   details{background:#f8fafc;border-radius:18px;padding:16px 18px;margin-top:12px}
-  summary{font-weight:700;cursor:pointer;font-size:16px}
+  summary{font-weight:800;cursor:pointer;font-size:16px}
   details div{color:var(--muted);line-height:1.65;margin-top:10px;font-size:15px}
   details ol,details ul{margin-left:20px}
-  /* Rating + comments */
-  .rate-box{background:#f8fafc;border-radius:18px;padding:20px 18px;margin-top:22px}
-  .rate-box h3{font-size:19px;margin-bottom:8px}
+
+  /* Rating + comments + report */
+  .rate-box{background:#f8fafc;border-radius:22px;padding:22px 20px;margin-top:22px}
+  .rate-box h3{font-size:20px;margin-bottom:8px;letter-spacing:-.3px}
   .rate-box h4{font-size:16px;margin:20px 0 10px}
   .rate-box p{font-size:15px}
-  .rate-box a{text-decoration:underline;font-weight:700}
+  .rate-box a{text-decoration:underline;font-weight:800}
   .stars{display:flex;gap:4px;margin:10px 0}
-  .star{border:0;background:transparent;font-size:34px;line-height:1;cursor:pointer;padding:2px;color:#f59e0b}
-  .rate-box textarea{width:100%;border:2px solid #e4e7ec;border-radius:16px;padding:13px 16px;font:inherit;font-size:16px;background:#fff;color:var(--ink);resize:vertical}
+  .star{border:0;background:transparent;font-size:36px;line-height:1;cursor:pointer;padding:2px;color:#f59e0b;transition:transform .15s}
+  .star:hover{transform:scale(1.15)}
+  .rate-box textarea{width:100%;border:2px solid #e4e7ec;border-radius:16px;padding:13px 16px;font:inherit;
+    font-size:16px;background:#fff;color:var(--ink);resize:vertical}
   .rate-box textarea:focus{outline:0;border-color:var(--orange)}
   .msg{border-radius:16px;padding:14px 16px;margin-top:14px;line-height:1.55;font-size:15px;display:none}
   .msg.ok{display:block;background:#dcfce7;color:#166534}
   .msg.err{display:block;background:#fee2e2;color:#991b1b}
-  .comment{background:#fff;border-radius:16px;padding:14px 16px;margin-top:10px}
+  .comment{background:#fff;border-radius:18px;padding:15px 17px;margin-top:10px;box-shadow:0 4px 14px rgba(16,24,40,.05)}
+  .comment .chead{display:flex;align-items:center;gap:10px}
+  .comment .avatar{width:38px;height:38px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;
+    font-weight:900;font-size:16px;flex:0 0 auto}
   .comment b{font-size:15px}
-  .comment .cstars{color:#f59e0b;font-size:15px;margin-left:6px}
-  .comment p{font-size:15px;margin-top:4px;word-break:break-word}
+  .comment .cstars{color:#f59e0b;font-size:14px;letter-spacing:1px}
+  .comment p{font-size:15px;margin-top:7px;word-break:break-word}
   .comment .cdate{color:var(--muted);font-size:12.5px;margin-top:6px}
+  .related-rail .card{flex-basis:232px}
+
+  /* Platform nishaan */
+  .pill.plat{background:#e0e7ff;color:#3730a3}
+  .chips.plat-chips{padding-bottom:16px;margin-top:-4px}
+  .chips.plat-chips .chip{padding:8px 15px;font-size:14px}
+  .chips.plat-chips .chip.active{background:var(--orange);border-color:var(--orange)}
+
   @media(min-width:820px){
-    .wrap{padding-bottom:60px}
-    nav.desktop{display:flex}
+    .wrap{max-width:1240px;padding:22px 32px 72px}
+    header.top{position:sticky;top:14px;z-index:50;background:rgba(255,255,255,.78);backdrop-filter:blur(16px);
+      border:1px solid rgba(255,255,255,.75);border-radius:26px;padding:14px 20px;box-shadow:var(--shadow);margin-bottom:22px}
+    nav.desktop{display:flex;flex-wrap:wrap;justify-content:flex-end}
+    nav.desktop a{padding:11px 18px;font-size:15.5px}
     .crown{margin-left:0}
     nav.bottom{display:none}
-    .grid-top{grid-template-columns:1.25fr 1fr;align-items:start}
-    .cards{grid-template-columns:repeat(2,1fr)}
-    .brand h1{font-size:36px}
+    .cards{grid-template-columns:repeat(2,1fr);gap:18px}
+    .brand h1{font-size:38px}
+    .search-wrap{max-width:820px;margin:2px auto 18px}
+    .search{padding:8px 8px 8px 26px}
+    .search input{font-size:18px;padding:8px 0}
+    .search button{padding:15px 32px;font-size:16px}
+    .chips{flex-wrap:wrap;overflow:visible;justify-content:center}
+    .hero-slide{flex-basis:calc(100% - 120px);min-height:300px;padding:40px 44px}
+    .hero-slide h2{font-size:48px}
+    .hero-slide .icon{width:98px;height:98px;font-size:52px;border-radius:28px}
+    .sec-head h2{font-size:29px}
+    .rail .card{flex-basis:276px}
+    .related-rail .card{flex-basis:260px}
+    .detail-cta{grid-template-columns:1fr auto;align-items:center}
+    .detail-cta .btn.big{width:auto;padding:17px 54px}
+    .submit-banner{padding:32px 38px}
+    .submit-banner h2{font-size:29px}
   }
-  @media(min-width:1080px){.cards{grid-template-columns:repeat(3,1fr)}}
+  @media(min-width:1080px){
+    .cards{grid-template-columns:repeat(3,1fr)}
+    /* Detail desktop: baayein icon/naam/download (chipka rahe), daayein screenshot/varnan/raay */
+    .detail-card{padding:38px 40px}
+    .detail-grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:44px;align-items:start}
+    .detail-side{position:sticky;top:118px}
+    .detail-side .detail-head{flex-direction:column;align-items:flex-start;gap:18px}
+    .detail-side .icon{width:132px;height:132px;font-size:68px;border-radius:34px}
+    .detail-side h2{font-size:42px}
+    .detail-side .stats-strip{grid-template-columns:repeat(2,1fr);gap:16px 0}
+    .detail-side .stats-strip .st:nth-child(3){border-left:0}
+    .detail-side .detail-cta{grid-template-columns:1fr}
+    .detail-side .detail-cta .btn.big{width:100%;padding:18px 28px}
+    .detail-main{min-width:0}
+    .detail-main h3.sec:first-child{margin-top:4px}
+    .detail-main .shots img{width:264px}
+    .detail-main .shots img.wide{width:min(640px,100%)}
+  }
+  @media(min-width:1320px){
+    .wrap{max-width:1360px}
+    .cards{grid-template-columns:repeat(4,1fr)}
+    .rail .card{flex-basis:292px}
+  }
+  @media(hover:hover) and (min-width:820px){
+    .card:hover{transform:translateY(-7px);box-shadow:0 28px 56px rgba(16,24,40,.18)}
+    .hero-slide:hover{filter:brightness(1.04)}
+    .chip:hover,.btn:hover{transform:translateY(-2px)}
+  }
+  @media(max-width:560px){
+    .hero-slide{padding:24px 22px;min-height:252px}
+    .hero-slide .hrow{align-items:flex-start}
+    .hero-slide .icon{width:68px;height:68px;font-size:36px;border-radius:20px}
+    .hero-slide h2{font-size:29px}
+    .stats-strip b{font-size:15.5px}
+    .detail-card{padding:24px 20px}
+    .detail-card h2{font-size:29px}
+    .detail-card .icon{width:86px;height:86px;font-size:46px}
+    .submit-banner .btn{margin-left:0;width:100%}
+  }
 </style>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/theme.css">
+<script src="/app.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -147,7 +338,7 @@
   <header class="top">
     <div class="logo" aria-hidden="true">🗄️</div>
     <div class="brand">
-      <h1>AppShelfo</h1>
+      <h1>App<span class="shelf">Shelfo</span></h1>
       <p class="status"><span class="dot" aria-hidden="true"></span> Shelf khuli hai</p>
     </div>
     <nav class="desktop" aria-label="Upar wala menu">
@@ -155,7 +346,9 @@
       <a href="#" data-filter="app">Apps</a>
       <a href="#" data-filter="website">Websites</a>
       <a href="#" data-filter="file">Files</a>
-      <a href="submit.html">➕ Apna app daalo</a>
+      <a href="tools.html">🛠️ Tools</a>
+      <a href="invite.html">👥 Dost bulao</a>
+      <a href="submit.html" class="cta">➕ Apna app daalo</a>
       <a href="login.html">Login</a>
       <a href="privacy.html">Privacy</a>
     </nav>
@@ -165,45 +358,81 @@
   <main>
     <!-- ================= HOME ================= -->
     <div class="home" id="homeView">
-      <form class="search" id="searchForm" role="search">
-        <label class="sr" for="searchInput" style="position:absolute;left:-9999px">App ya website dhoondho</label>
-        <input id="searchInput" type="search" placeholder="App ya website dhoondho" autocomplete="off">
-        <button type="submit">Dhoondho</button>
-      </form>
+      <div class="search-wrap">
+        <form class="search" id="searchForm" role="search">
+          <span class="sicon" aria-hidden="true">🔍</span>
+          <label for="searchInput" style="position:absolute;left:-9999px">App ya website dhoondho</label>
+          <input id="searchInput" type="search" placeholder="App, website ya category dhoondho" autocomplete="off"
+                 role="combobox" aria-expanded="false" aria-controls="suggestBox" aria-autocomplete="list">
+          <button type="submit">Dhoondho</button>
+        </form>
+        <div class="suggest" id="suggestBox" role="listbox" hidden></div>
+      </div>
 
       <div class="chips" id="chips" role="tablist" aria-label="Type chuno"></div>
+      <div class="chips plat-chips" id="platformChips" role="tablist" aria-label="Platform chuno"></div>
 
-      <div class="cat-row">
-        <label for="categorySelect">Category:</label>
-        <select id="categorySelect" aria-label="Category chuno">
-          <option value="sab">Sab category</option>
-          <option value="Tools">Tools</option>
-          <option value="Games">Games</option>
-          <option value="Education">Education</option>
-          <option value="Entertainment">Entertainment</option>
-          <option value="Business">Business</option>
-          <option value="Health">Health</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-
-      <section class="feature" style="margin-bottom:16px;text-align:center">
-        <h2 style="font-size:24px">Tumhara bhi app ya website hai?</h2>
-        <p style="margin:0 auto">Account banakar apni cheez bhejo. Owner ke approve karte hi wo is shelf par sabko dikhegi.</p>
-        <a class="btn" href="submit.html" style="background:var(--orange)">➕ Apna app daalo</a>
+      <!-- Featured / top apps ki badi patti -->
+      <section class="hero rise" id="heroSection" aria-label="Khaas app" hidden>
+        <div class="hero-track" id="heroTrack"></div>
+        <div class="hero-dots" id="heroDots"></div>
       </section>
 
-      <div class="grid-top">
-        <article class="feature" id="featureCard"></article>
-        <div class="tiles" id="tiles" aria-label="Type tiles"></div>
-      </div>
-
-      <section class="items" aria-labelledby="itemsHeading">
-        <h2 id="itemsHeading">Shelf par rakha hai</h2>
-        <div class="cards" id="cards"></div>
-        <div class="empty" id="empty" hidden>
-          Abhi is category mein kuch nahi rakha hai.<br>Jald hi nayi cheezein aayengi — phir se aakar dekho! 🙂
+      <section class="submit-banner rise">
+        <div>
+          <h2>Tumhara bhi app ya website hai?</h2>
+          <p>Account banakar apni cheez bhejo. Owner ke approve karte hi wo is shelf par sabko dikhegi.</p>
         </div>
+        <a class="btn orange" href="submit.html">➕ Apna app daalo</a>
+      </section>
+
+      <section class="shelf" aria-labelledby="toolsHeading">
+        <div class="sec-head"><h2 id="toolsHeading">🛠️ Muft Tools</h2><span class="sub">Photo phone mein hi rehti hai</span></div>
+        <div class="cards">
+          <article class="card"><button type="button" class="card-main" onclick="location.href='tools.html#resize'"><span class="icon">🪪</span><span><h3>Photo resize karo</h3><p class="desc">Exam form ke liye photo ka size aur KB set karke download karo.</p></span></button><div class="card-foot"><a class="btn orange get" href="tools.html#resize">Tool kholo</a></div></article>
+          <article class="card"><button type="button" class="card-main" onclick="location.href='tools.html#status'"><span class="icon">✨</span><span><h3>Status maker</h3><p class="desc">Photo par apna naam ya status likho, WhatsApp ke liye download karo.</p></span></button><div class="card-foot"><a class="btn orange get" href="tools.html#status">Tool kholo</a></div></article>
+          <article class="card"><button type="button" class="card-main" onclick="location.href='tools.html#compress'"><span class="icon">🗜️</span><span><h3>Image compress karo</h3><p class="desc">Badi photo ko chhota karo taaki jaldi bheji ja sake.</p></span></button><div class="card-foot"><a class="btn orange get" href="tools.html#compress">Tool kholo</a></div></article>
+        </div>
+      </section>
+
+      <section class="submit-banner rise">
+        <div>
+          <h2>👑 Dost ko bulao, dono ko Premium mile</h2>
+          <p>Apna link dost ko bhejo. Dost naya account banaye to tum dono ko 50 points aur 30 din ka free Premium badge milega.</p>
+        </div>
+        <a class="btn orange" href="invite.html">👥 Apna link lo</a>
+      </section>
+
+      <!-- Rails: top / naye / category (sirf tab jab khoj ya filter na laga ho) -->
+      <div id="rails"></div>
+
+      <section class="shelf" aria-labelledby="itemsHeading">
+        <div class="sec-head">
+          <h2 id="itemsHeading">Shelf par rakha hai</h2>
+          <span class="count" id="itemsCount"></span>
+        </div>
+        <div class="cat-row">
+          <label for="categorySelect">Category:</label>
+          <select id="categorySelect" aria-label="Category chuno">
+            <option value="sab">Sab category</option>
+            <option value="Tools">Tools</option>
+            <option value="Games">Games</option>
+            <option value="Education">Education</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Business">Business</option>
+            <option value="Health">Health</option>
+            <option value="Other">Other</option>
+          </select>
+          <label for="sortSelect">Sort:</label>
+          <select id="sortSelect" aria-label="Sort chuno">
+            <option value="new">Naya pehle</option>
+            <option value="popular">Sabse zyada download</option>
+            <option value="rating">Sabse achhi rating</option>
+            <option value="name">Naam A–Z</option>
+          </select>
+        </div>
+        <div class="cards" id="cards"></div>
+        <div class="empty" id="empty" hidden></div>
       </section>
 
       <!-- UPI donation: sirf /api/config mein upi mile tab JS isey bharta aur dikhata hai -->
@@ -216,15 +445,15 @@
 
   <footer>
     <p><strong>AppShelfo</strong> — mere banaye apps aur websites, ek hi shelf par.</p>
-    <p><a href="submit.html">Apna app daalo</a> · <a href="login.html">Login</a> · <a href="privacy.html">Privacy ki jaankari</a></p>
+    <p><a href="tools.html">Muft Tools</a> · <a href="invite.html">Dost bulao</a> · <a href="submit.html">Apna app daalo</a> · <a href="login.html">Login</a> · <a href="privacy.html">Privacy ki jaankari</a></p>
   </footer>
 </div>
 
 <nav class="bottom" aria-label="Neeche wala menu">
   <button type="button" data-filter="sab" class="active"><span class="nicon" aria-hidden="true">🏠</span>Home</button>
   <button type="button" data-filter="app"><span class="nicon" aria-hidden="true">📱</span>Apps</button>
-  <button type="button" data-filter="website"><span class="nicon" aria-hidden="true">🌐</span>Websites</button>
-  <a href="submit.html" style="flex:1 1 0;min-width:0;font-weight:700;font-size:13px;padding:8px 2px;border-radius:999px;color:var(--ink);white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;text-decoration:none"><span class="nicon" aria-hidden="true" style="font-size:19px;line-height:1">➕</span>App daalo</a>
+  <a href="tools.html"><span class="nicon" aria-hidden="true">🛠️</span>Tools</a>
+  <a href="submit.html"><span class="nicon" aria-hidden="true">➕</span>App daalo</a>
 </nav>
 
 <script>
@@ -233,6 +462,7 @@ const API = "https://appshelfo-api.musehaath.workers.dev";
 const SITE = "https://appshelfo.pages.dev";
 let ITEMS = [];
 let upiId = "";
+let loaded = false;
 
 const CATEGORIES = [
   { key: "sab",     label: "Sab",      icon: "🗄️" },
@@ -244,21 +474,53 @@ const CATEGORIES = [
   { key: "link",    label: "Links",    icon: "🔗" }
 ];
 const TYPE_LABEL = { app:"App", website:"Website", file:"File", photo:"Photo", video:"Video", link:"Link" };
+const CAT_LABEL = { tools:"Tools", games:"Games", education:"Education", entertainment:"Entertainment",
+                    business:"Business", health:"Health", other:"Other" };
+const HERO_GRADS = [
+  "linear-gradient(125deg,#f97316,#f43f5e 58%,#8b5cf6)",
+  "linear-gradient(125deg,#0ea5e9,#2563eb 55%,#7c3aed)",
+  "linear-gradient(125deg,#059669,#0d9488 55%,#2563eb)",
+  "linear-gradient(125deg,#db2777,#9333ea 58%,#312e81)",
+  "linear-gradient(125deg,#d97706,#ea580c 55%,#be123c)"
+];
 
-let activeFilter = "sab";      /* type filter (chips/tiles) */
-let activeCategory = "sab";    /* category dropdown */
+const PLATFORMS = [
+  { key: "sab",     label: "Sab platform", icon: "🌍" },
+  { key: "android", label: "Android",      icon: "📱" },
+  { key: "windows", label: "Windows",      icon: "🪟" },
+  { key: "website", label: "Website",      icon: "🌐" },
+  { key: "file",    label: "File",         icon: "📁" }
+];
+const PLAT_LABEL = { android:"📱 Android", windows:"🪟 Windows", website:"🌐 Website", file:"📁 File" };
+/* Purane item (platform nahi hai) Android maane jayenge; website/link website, baaki file. */
+function platformOf(it){
+  const p = String(it.platform || "").toLowerCase();
+  if (PLAT_LABEL[p]) return p;
+  if (it.type === "website" || it.type === "link") return "website";
+  if (it.type === "app" || !it.type) return "android";
+  return "file";
+}
+let activeFilter = "sab";
+let activePlatform = "sab";
+let activeCategory = "sab";
 let searchText = "";
+let activeSort = "new";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const itemKey = (it) => String(it.id ?? it.itemKey ?? "");
+const catOf = (it) => CAT_LABEL[String(it.category || "").toLowerCase()] || (it.category ? String(it.category) : "");
+const ownerOf = (it) => it.ownerName ? String(it.ownerName) : "AppShelfo";
+const shotsOf = (it) => {
+  const arr = Array.isArray(it.screenshots) ? it.screenshots.filter(Boolean) : [];
+  if (it.screenshotUrl && !arr.includes(it.screenshotUrl)) arr.unshift(it.screenshotUrl);
+  return arr;
+};
 
 function actionLabel(item){
   if (!item.downloadUrl) return "Jald aa raha hai";
   return (item.type === "website" || item.type === "link") ? "Use karo" : "Download karo";
 }
-
-/* Icon photo (iconUrl) ho to image, warna emoji. Image load na ho to emoji wapas. */
 function iconInner(it){
   const emoji = esc(it.icon || "📦");
   if (!it.iconUrl) return emoji;
@@ -272,123 +534,261 @@ document.addEventListener("error", (e) => {
     const f = t.nextElementSibling;
     if (f) f.hidden = false;
   } else if (t.hasAttribute("data-hide-on-error")){
-    t.hidden = true;
+    const wrap = t.closest("[data-shot-wrap]");
+    if (wrap) wrap.hidden = true; else t.hidden = true;
   }
 }, true);
 
-function ratingText(it){
-  const count = Number(it.ratingCount || 0);
-  if (!count) return "⭐ Abhi rating nahi";
-  return `⭐ ${Number(it.ratingAvg || 0).toFixed(1)} (${count})`;
+/* Nakli number nahi: rating/download tabhi jab asal data ho. */
+function statRow(it){
+  const parts = [];
+  const rc = Number(it.ratingCount || 0);
+  if (rc > 0) parts.push(`<span><span class="star">★</span> ${Number(it.ratingAvg || 0).toFixed(1)} <span class="norate">(${rc})</span></span>`);
+  else parts.push(`<span class="norate">Abhi rating nahi</span>`);
+  const dl = Number(it.downloads || 0);
+  if (dl > 0) parts.push(`<span data-downloads-for="${esc(itemKey(it))}">⬇️ ${dl}</span>`);
+  if (it.size) parts.push(`<span>${esc(it.size)}</span>`);
+  if (catOf(it)) parts.push(`<span>${esc(catOf(it))}</span>`);
+  return `<div class="stat-row">${parts.join('<span class="sep" aria-hidden="true"></span>')}</div>`;
 }
-function downloadsText(it){
-  return `⬇️ ${Number(it.downloads || 0)} download`;
-}
-function metaPills(it, withAction){
-  return `
-    <span class="pill">${esc(TYPE_LABEL[it.type] || it.type || "")}</span>
-    ${it.category ? `<span class="pill cat">${esc(it.category)}</span>` : ""}
-    ${it.version ? `<span class="pill">Version ${esc(it.version)}</span>` : ""}
-    ${it.size ? `<span class="pill">${esc(it.size)}</span>` : ""}
-    <span class="pill" data-downloads-for="${esc(itemKey(it))}">${downloadsText(it)}</span>
-    <span class="pill" data-rating-for="${esc(itemKey(it))}">${ratingText(it)}</span>
-    ${withAction ? `<span class="pill${it.downloadUrl ? "" : " soon"}">${actionLabel(it)}</span>` : ""}`;
-}
+function itemUrl(it){ return SITE + "/?item=" + encodeURIComponent(itemKey(it)); }
 function shareUrl(it){
-  const text = `${it.name} — AppShelfo par dekho: ${SITE}`;
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  return `https://wa.me/?text=${encodeURIComponent(`${it.name} — AppShelfo par dekho: ${itemUrl(it)}`)}`;
 }
-function shareBtn(it, small){
-  return `<a class="btn wa${small ? " small" : ""}" href="${esc(shareUrl(it))}" target="_blank" rel="noopener">💬 WhatsApp par share karo</a>`;
+
+function cardHtml(it, i){
+  const ready = !!it.downloadUrl;
+  return `
+    <article class="card rise" style="animation-delay:${Math.min(i || 0, 8) * 45}ms">
+      <button type="button" class="card-main" data-open="${esc(itemKey(it))}" aria-label="${esc(it.name)} ki jaankari dekho">
+        <span class="icon" aria-hidden="true">${iconInner(it)}</span>
+        <span style="min-width:0">
+          <h3>${esc(it.name)}</h3>
+          <div class="by">${esc(ownerOf(it))}${it.ownerPremium?" 👑 Premium":""}</div>
+          ${it.description ? `<p class="desc">${esc(it.description)}</p>` : ""}
+          ${statRow(it)}
+          <div class="meta" style="margin-top:9px"><span class="pill plat">${esc(PLAT_LABEL[platformOf(it)])}</span></div>
+        </span>
+      </button>
+      <div class="card-foot">
+        <button type="button" class="btn get${ready ? " orange" : " light"}" data-open="${esc(itemKey(it))}">
+          ${ready ? actionLabel(it) : "🕐 Jald aa raha hai"}
+        </button>
+        <a class="share-mini" href="${esc(shareUrl(it))}" target="_blank" rel="noopener"
+           aria-label="${esc(it.name)} WhatsApp par share karo" title="WhatsApp par share karo">💬</a>
+      </div>
+    </article>`;
 }
 
 function renderChips(){
   $("#chips").innerHTML = CATEGORIES.map(c =>
-    `<button type="button" class="chip${c.key===activeFilter?" active":""}" data-filter="${c.key}">${c.label}</button>`
-  ).join("");
-  $("#tiles").innerHTML = CATEGORIES.filter(c=>c.key!=="sab").map(c =>
-    `<button type="button" class="tile${c.key===activeFilter?" active":""}" data-filter="${c.key}">
-       <span class="ticon" aria-hidden="true">${c.icon}</span><span>${c.label}</span>
-     </button>`
+    `<button type="button" class="chip${c.key===activeFilter?" active":""}" data-filter="${c.key}">${c.icon} ${c.label}</button>`
   ).join("");
   document.querySelectorAll("nav.bottom button").forEach(b =>
     b.classList.toggle("active", b.dataset.filter === activeFilter));
+  $("#platformChips").innerHTML = PLATFORMS.map(c =>
+    `<button type="button" class="chip${c.key===activePlatform?" active":""}" data-platform="${c.key}">${c.icon} ${c.label}</button>`
+  ).join("");
 }
 
-function renderFeature(){
-  const f = ITEMS[0];
-  if (!f){ $("#featureCard").hidden = true; return; }
-  $("#featureCard").hidden = false;
-  $("#featureCard").innerHTML = `
-    ${f.badge ? `<span class="badge">${esc(f.badge)}</span>` : ""}
-    <div class="icon" aria-hidden="true">${iconInner(f)}</div>
-    <p>${esc(f.description)}</p>
-    <h2>${esc(f.name)}</h2>
-    <span class="meta">${metaPills(f, false)}</span>
-    <div class="actions">
-      <button type="button" class="btn" data-open="${esc(itemKey(f))}">${f.downloadUrl ? actionLabel(f) : "Jald aa raha hai"}</button>
-      <span style="margin-top:18px">${shareBtn(f, false)}</span>
-    </div>`;
+/* ---------- Hero carousel ---------- */
+let heroTimer = null;
+function heroItems(){
+  return [...ITEMS]
+    .sort((a,b) => (Number(b.downloads||0) + Number(b.ratingCount||0) * 5) -
+                   (Number(a.downloads||0) + Number(a.ratingCount||0) * 5))
+    .slice(0, 5);
+}
+function renderHero(){
+  const list = heroItems();
+  const section = $("#heroSection");
+  if (!list.length){ section.hidden = true; return; }
+  section.hidden = false;
+  $("#heroTrack").innerHTML = list.map((it, i) => `
+    <button type="button" class="hero-slide" data-open="${esc(itemKey(it))}"
+            style="background:${HERO_GRADS[i % HERO_GRADS.length]}"
+            aria-label="${esc(it.name)} ki jaankari dekho">
+      <span class="hbadge">${i === 0 ? "🔥 Aaj ka top app" : "⭐ Khaas app"}${it.badge ? " · " + esc(it.badge) : ""}</span>
+      <span class="hrow">
+        <span class="icon" aria-hidden="true">${iconInner(it)}</span>
+        <span style="min-width:0">
+          <h2>${esc(it.name)}</h2>
+          ${it.description ? `<p>${esc(it.description)}</p>` : ""}
+        </span>
+      </span>
+      <span class="hmeta">
+        <span>${esc(TYPE_LABEL[it.type] || it.type || "")}</span>
+        ${catOf(it) ? `<span>${esc(catOf(it))}</span>` : ""}
+        ${Number(it.ratingCount || 0) > 0 ? `<span>★ ${Number(it.ratingAvg || 0).toFixed(1)} (${Number(it.ratingCount)})</span>` : ""}
+        ${Number(it.downloads || 0) > 0 ? `<span>⬇️ ${Number(it.downloads)} download</span>` : ""}
+        ${it.size ? `<span>${esc(it.size)}</span>` : ""}
+      </span>
+      <span class="hgo">${it.downloadUrl ? actionLabel(it) + " →" : "Jaankari dekho →"}</span>
+    </button>`).join("");
+  $("#heroDots").innerHTML = list.map((_, i) =>
+    `<button type="button" data-hero-dot="${i}" aria-label="${i + 1} wala khaas app dikhao"${i === 0 ? ' class="active"' : ""}></button>`
+  ).join("");
+  setupHero();
+}
+function setupHero(){
+  const track = $("#heroTrack");
+  const slides = [...track.children];
+  const dots = [...$("#heroDots").children];
+  if (!slides.length) return;
+  const goTo = (i) => track.scrollTo({left: slides[i].offsetLeft - track.offsetLeft, behavior: "smooth"});
+  dots.forEach((d, i) => d.addEventListener("click", () => goTo(i)));
+  let ticking = false;
+  track.addEventListener("scroll", () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      let best = 0, bestDist = Infinity;
+      slides.forEach((s, i) => {
+        const c = s.offsetLeft - track.offsetLeft + s.clientWidth / 2;
+        const dist = Math.abs(c - mid);
+        if (dist < bestDist){ bestDist = dist; best = i; }
+      });
+      dots.forEach((d, i) => d.classList.toggle("active", i === best));
+    });
+  }, {passive: true});
+  clearInterval(heroTimer);
+  if (slides.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    let idx = 0;
+    heroTimer = setInterval(() => {
+      if (document.hidden || $("#detailView").classList.contains("open")) return;
+      idx = (idx + 1) % slides.length;
+      goTo(idx);
+    }, 5200);
+    track.addEventListener("pointerdown", () => clearInterval(heroTimer), {once: true});
+  }
 }
 
+/* ---------- Rails ---------- */
+function railHtml(title, sub, list){
+  if (!list.length) return "";
+  return `
+    <section class="shelf rise" aria-label="${esc(title)}">
+      <div class="sec-head"><h2>${esc(title)}</h2>${sub ? `<span class="sub">${esc(sub)}</span>` : ""}</div>
+      <div class="rail">${list.map((it, i) => cardHtml(it, i)).join("")}</div>
+    </section>`;
+}
+function isBrowsing(){ return !searchText && activeFilter === "sab" && activeCategory === "sab" && activePlatform === "sab"; }
+function renderRails(){
+  const box = $("#rails");
+  if (!loaded || !isBrowsing() || ITEMS.length < 2){ box.innerHTML = ""; return; }
+  const top = [...ITEMS]
+    .sort((a,b) => Number(b.downloads||0) - Number(a.downloads||0) ||
+                   Number(b.ratingAvg||0) - Number(a.ratingAvg||0))
+    .slice(0, 10);
+  const fresh = [...ITEMS]
+    .sort((a,b) => Number(b.createdAt||0) - Number(a.createdAt||0))
+    .slice(0, 10);
+  let html = railHtml("🔥 Aaj ke top app", "Sabse zyada pasand kiye gaye", top);
+  html += railHtml("🆕 Naye app", "Haal hi mein shelf par aaye", fresh);
+  const byCat = {};
+  ITEMS.forEach(it => { const c = catOf(it); if (c) (byCat[c] = byCat[c] || []).push(it); });
+  Object.keys(byCat).sort().forEach(c => {
+    if (byCat[c].length >= 2) html += railHtml(c, "", byCat[c].slice(0, 10));
+  });
+  box.innerHTML = html;
+}
+
+/* ---------- Main list ---------- */
 function visibleItems(){
   const q = searchText.toLowerCase();
   return ITEMS.filter(it => {
     if (activeFilter !== "sab" && it.type !== activeFilter) return false;
+    if (activePlatform !== "sab" && platformOf(it) !== activePlatform) return false;
     if (activeCategory !== "sab" &&
         String(it.category || "").toLowerCase() !== activeCategory.toLowerCase()) return false;
     if (!q) return true;
-    const hay = [it.name, it.description, it.category, it.type, TYPE_LABEL[it.type]]
+    const hay = [it.name, it.description, it.category, catOf(it), it.type, TYPE_LABEL[it.type], platformOf(it), PLAT_LABEL[platformOf(it)], ownerOf(it)]
       .filter(Boolean).join(" ").toLowerCase();
-    return hay.includes(q);
+    return q.split(/\s+/).every(w => hay.includes(w));
+  }).sort((a,b)=>{
+    if(activeSort==="popular") return Number(b.downloads||0)-Number(a.downloads||0);
+    if(activeSort==="rating") return Number(b.ratingAvg||0)-Number(a.ratingAvg||0) || Number(b.ratingCount||0)-Number(a.ratingCount||0);
+    if(activeSort==="name") return String(a.name).localeCompare(String(b.name));
+    return Number(b.createdAt||0)-Number(a.createdAt||0);
   });
 }
-
 function renderCards(){
   const list = visibleItems();
   const empty = $("#empty");
-  empty.hidden = list.length > 0;
-  if (!list.length){
-    empty.innerHTML = (searchText || activeCategory !== "sab" || activeFilter !== "sab")
-      ? "Is khoj/category mein kuch nahi mila.<br>Doosra naam likho ya category badalkar dekho. 🙂"
-      : "Abhi shelf par kuch nahi rakha hai.<br>Jald hi nayi cheezein aayengi — phir se aakar dekho! 🙂";
+  $("#itemsHeading").textContent = searchText
+    ? `“${searchText}” ke liye mila`
+    : (activeFilter === "sab" ? "Shelf par rakha hai"
+       : (CATEGORIES.find(c => c.key === activeFilter) || {}).label || "Shelf par rakha hai");
+  $("#itemsCount").textContent = loaded && list.length ? `${list.length} cheez${list.length > 1 ? "ein" : ""}` : "";
+  empty.hidden = list.length > 0 || !loaded;
+  if (!list.length && loaded){
+    empty.innerHTML = (searchText || activeCategory !== "sab" || activeFilter !== "sab" || activePlatform !== "sab")
+      ? `<span class="big-emoji">🔍</span>Is khoj/category mein kuch nahi mila.<br>Doosra naam likho ya category badalkar dekho.`
+      : `<span class="big-emoji">🗄️</span>Abhi shelf khaali hai.<br>Pehli cheez tum hi daal do — <a href="submit.html" style="text-decoration:underline;font-weight:800">apna app daalo</a>!`;
   }
-  $("#cards").innerHTML = list.map(it => `
-    <article class="card">
-      <button type="button" class="card-main" data-open="${esc(itemKey(it))}">
-        <span class="icon" aria-hidden="true">${iconInner(it)}</span>
-        <span>
-          <h3>${esc(it.name)}</h3>
-          <p>${esc(it.description)}</p>
-          <span class="meta">${metaPills(it, true)}</span>
-        </span>
-      </button>
-      <div class="actions">${shareBtn(it, true)}</div>
-    </article>`).join("");
+  $("#cards").innerHTML = list.map((it, i) => cardHtml(it, i)).join("");
+  renderRails();
 }
-
-function render(){ renderChips(); renderFeature(); renderCards(); }
+function render(){ renderChips(); renderHero(); renderCards(); }
 
 function setFilter(key){
   activeFilter = key;
   showHome();
-  render();
+  renderChips();
+  renderCards();
   document.getElementById("itemsHeading").scrollIntoView({behavior:"smooth", block:"start"});
 }
-
 function showHome(){
+  updateSeo(null);
+  try{history.replaceState(null,"","/");}catch(e){}
   $("#detailView").classList.remove("open");
   $("#homeView").classList.remove("hidden");
   renderCards();
 }
 
-/* Download/use click ki ginati API ko bhejo (page rukna nahi chahiye). */
+/* ---------- Search suggestions ---------- */
+const searchInput = $("#searchInput");
+const suggestBox = $("#suggestBox");
+function hideSuggest(){ suggestBox.hidden = true; searchInput.setAttribute("aria-expanded", "false"); }
+function showSuggest(){
+  const q = searchText.toLowerCase();
+  if (!q){ hideSuggest(); return; }
+  const hits = ITEMS.filter(it =>
+    [it.name, it.description, catOf(it), TYPE_LABEL[it.type], ownerOf(it)]
+      .filter(Boolean).join(" ").toLowerCase().includes(q)).slice(0, 6);
+  suggestBox.innerHTML = hits.length
+    ? hits.map(it => `
+        <button type="button" role="option" data-open="${esc(itemKey(it))}">
+          <span class="icon" aria-hidden="true">${iconInner(it)}</span>
+          <span style="min-width:0"><b>${esc(it.name)}</b>
+          <span>${esc(TYPE_LABEL[it.type] || "")}${catOf(it) ? " · " + esc(catOf(it)) : ""} · ${esc(ownerOf(it))}</span></span>
+        </button>`).join("")
+    : `<div class="none">“${esc(searchText)}” naam ki koi cheez shelf par nahi mili.</div>`;
+  suggestBox.hidden = false;
+  searchInput.setAttribute("aria-expanded", "true");
+}
+searchInput.addEventListener("input", (e) => {
+  searchText = e.target.value.trim();
+  renderCards();
+  showSuggest();
+});
+searchInput.addEventListener("focus", showSuggest);
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".search-wrap")) hideSuggest();
+});
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") hideSuggest();
+  if (e.key === "Enter"){ hideSuggest(); }
+});
+
+/* ---------- Download ginati ---------- */
 function countDownload(key){
   const it = ITEMS.find(x => itemKey(x) === key);
   if (it){
     it.downloads = Number(it.downloads || 0) + 1;
     document.querySelectorAll(`[data-downloads-for="${CSS.escape(key)}"]`)
-      .forEach(el => { el.textContent = downloadsText(it); });
+      .forEach(el => { el.textContent = `⬇️ ${it.downloads}`; });
     const fact = document.querySelector(`[data-downloads-fact="${CSS.escape(key)}"]`);
     if (fact) fact.textContent = String(it.downloads);
   }
@@ -405,11 +805,12 @@ function countDownload(key){
 
 function fmtDate(v){
   if (!v) return "";
-  const d = new Date(String(v).replace(" ", "T"));
+  const d = new Date(typeof v === "number" ? v * 1000 : String(v).replace(" ", "T"));
   if (isNaN(d)) return String(v);
   return d.toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"numeric"});
 }
 
+/* ---------- Comments / rating / report ---------- */
 async function loadComments(it){
   const box = $("#commentsList");
   if (!box) return;
@@ -424,7 +825,11 @@ async function loadComments(it){
     }
     box.innerHTML = comments.map(c => `
       <div class="comment">
-        <b>${esc(c.name || "AppShelfo user")}</b><span class="cstars" aria-label="${esc(c.stars)} star">${"⭐".repeat(Math.max(0, Math.min(5, Number(c.stars) || 0)))}</span>
+        <div class="chead">
+          <span class="avatar" aria-hidden="true">${esc(String(c.name || "A").trim().charAt(0).toUpperCase() || "A")}</span>
+          <span><b>${esc(c.name || "AppShelfo user")}</b><br>
+          <span class="cstars" aria-label="${esc(c.stars)} star">${"★".repeat(Math.max(0, Math.min(5, Number(c.stars) || 0)))}${"☆".repeat(Math.max(0, 5 - (Number(c.stars) || 0)))}</span></span>
+        </div>
         ${c.comment ? `<p>${esc(c.comment)}</p>` : ""}
         ${c.created_at ? `<p class="cdate">${esc(fmtDate(c.created_at))}</p>` : ""}
       </div>`).join("");
@@ -433,14 +838,18 @@ async function loadComments(it){
   }
 }
 
+async function currentUser(){
+  try{
+    const res = await fetch(API + "/api/me", {credentials: "include"});
+    if (res.ok){ const d = await res.json(); return d.user || null; }
+  }catch(e){}
+  return null;
+}
+
 async function setupRate(it){
   const area = $("#rateArea");
   if (!area) return;
-  let user = null;
-  try{
-    const res = await fetch(API + "/api/me", {credentials: "include"});
-    if (res.ok){ const d = await res.json(); user = d.user || null; }
-  }catch(e){}
+  const user = await currentUser();
   if (!user){
     area.innerHTML = `<p>Rating aur comment dene ke liye pehle <a href="login.html">login karo</a>. Login ke baad yahan star dekar comment likh sakte ho.</p>`;
     return;
@@ -451,14 +860,14 @@ async function setupRate(it){
     <div class="stars" role="radiogroup" aria-label="Rating ke star chuno">
       ${[1,2,3,4,5].map(n => `<button type="button" class="star" data-star="${n}" aria-label="${n} star">☆</button>`).join("")}
     </div>
-    <label for="rateComment" style="display:block;font-weight:700;margin-bottom:7px">Tumhara comment</label>
+    <label for="rateComment" style="display:block;font-weight:800;margin-bottom:7px">Tumhara comment</label>
     <textarea id="rateComment" rows="3" maxlength="500" placeholder="Ye app/website kaisa laga? (chaaho to khaali chhod do)"></textarea>
-    <button type="button" class="btn" id="rateBtn">Rating bhejo</button>
+    <button type="button" class="btn orange" id="rateBtn" style="margin-top:14px">Rating bhejo</button>
     <div class="msg" id="rateMsg"></div>`;
   const starBtns = area.querySelectorAll("[data-star]");
   starBtns.forEach(b => b.addEventListener("click", () => {
     selected = Number(b.dataset.star);
-    starBtns.forEach(x => { x.textContent = Number(x.dataset.star) <= selected ? "⭐" : "☆"; });
+    starBtns.forEach(x => { x.textContent = Number(x.dataset.star) <= selected ? "★" : "☆"; });
   }));
   const msg = $("#rateMsg");
   $("#rateBtn").addEventListener("click", async () => {
@@ -492,48 +901,162 @@ async function setupRate(it){
   });
 }
 
+async function setupReport(it){
+  const area = $("#reportArea");
+  if (!area) return;
+  const user = await currentUser();
+  if (!user){ area.innerHTML = '<p>Report karne ke liye pehle <a href="login.html">login karo</a>.</p>'; return; }
+  area.innerHTML = `
+    <p>Agar ye app/website kharab, nakli ya nuksaan wala lage to owner ko batao:</p>
+    <label for="reportReason" style="display:block;font-weight:800;margin:10px 0 7px">Report ki wajah</label>
+    <textarea id="reportReason" rows="3" maxlength="500" placeholder="Kya galat hai, saaf likho"></textarea>
+    <button type="button" class="btn" id="reportBtn" style="margin-top:14px">🚩 Report karo</button>
+    <div class="msg" id="reportMsg"></div>`;
+  $("#reportBtn").addEventListener("click", async () => {
+    const msg = $("#reportMsg");
+    const reason = $("#reportReason").value.trim();
+    if (reason.length < 5){ msg.textContent = "Report ki wajah thodi saaf likho."; msg.className = "msg err"; return; }
+    const btn = $("#reportBtn"); btn.disabled = true;
+    try{
+      const res = await fetch(API + "/api/report", {method:"POST", credentials:"include",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({itemKey:itemKey(it), itemName:it.name, reason})});
+      let d = {}; try{ d = await res.json(); }catch(e){}
+      if (!res.ok) throw new Error(d.error || "Report nahi gayi. Phir try karo.");
+      msg.textContent = d.message || "Report mil gayi. Dhanyavaad!";
+      msg.className = "msg ok";
+      $("#reportReason").value = "";
+    }catch(err){ msg.textContent = err.message; msg.className = "msg err"; }
+    btn.disabled = false;
+  });
+}
+
+function updateSeo(it){
+  const title = it ? `${it.name} — AppShelfo` : "AppShelfo — Mere banaye Apps aur Websites download karo";
+  const desc = it ? String(it.description || "").slice(0,160)
+                  : "AppShelfo par mere banaye hue apps download karo, websites use karo — sab ek hi jagah.";
+  document.title = title;
+  const set = (sel, val) => { const el = document.querySelector(sel); if (el) el.setAttribute("content", val); };
+  set('meta[name="description"]', desc);
+  set('meta[property="og:title"]', title);
+  set('meta[property="og:description"]', desc);
+  set('meta[property="og:url"]', it ? itemUrl(it) : SITE + "/");
+  const can = document.querySelector('link[rel="canonical"]');
+  if (can) can.setAttribute("href", it ? itemUrl(it) : SITE + "/");
+}
+
+function renderRelated(it){
+  const box = $("#relatedBox");
+  if (!box) return;
+  const sameCat = ITEMS.filter(x => itemKey(x) !== itemKey(it) && catOf(it) &&
+    catOf(x).toLowerCase() === catOf(it).toLowerCase());
+  const sameType = ITEMS.filter(x => itemKey(x) !== itemKey(it) && x.type === it.type &&
+    !sameCat.includes(x));
+  const rel = [...sameCat, ...sameType].slice(0, 8);
+  if (!rel.length){
+    box.innerHTML = `<h3>🧩 Isi jaisi aur cheezein</h3><p>Abhi shelf par is jaisi aur koi cheez nahi hai. Jald hi nayi cheezein aayengi.</p>`;
+    return;
+  }
+  box.innerHTML = `
+    <div class="sec-head" style="margin-bottom:6px"><h2 style="font-size:21px">🧩 Isi jaisi aur cheezein</h2></div>
+    <div class="rail related-rail">${rel.map((x, i) => cardHtml(x, i)).join("")}</div>`;
+}
+
+/* ---------- Detail page ---------- */
 function openDetail(id){
   const it = ITEMS.find(x => itemKey(x) === String(id));
   if (!it) return;
-  const downloadBtn = it.downloadUrl
-    ? `<a class="btn" data-download="${esc(itemKey(it))}" href="${esc(it.downloadUrl)}" ${it.type==="website"||it.type==="link" ? 'target="_blank" rel="noopener"' : "download"}>${actionLabel(it)}</a>`
-    : `<button type="button" class="btn" disabled>Jald aa raha hai — download link judna baaki hai</button>`;
-  const list = (arr, tag) => arr && arr.length
-    ? `<details><summary>${tag === "ol" ? "Install kaise karein" : "Permissions ki jaankari"}</summary>
-         <div><${tag}>${arr.map(s=>`<li>${esc(s)}</li>`).join("")}</${tag}></div></details>` : "";
+  hideSuggest();
+  const ready = !!it.downloadUrl;
+  const downloadBtn = ready
+    ? `<a class="btn orange big" data-download="${esc(itemKey(it))}" href="${esc(it.downloadUrl)}"
+         ${it.type==="website"||it.type==="link" ? 'target="_blank" rel="noopener"' : "download"}>
+         ${it.type==="website"||it.type==="link" ? "🌐" : "⬇️"} ${actionLabel(it)}</a>`
+    : `<button type="button" class="btn big" disabled>🕐 Jald aa raha hai — download link judna baaki hai</button>`;
+  const rc = Number(it.ratingCount || 0);
+  const dl = Number(it.downloads || 0);
+  const shots = shotsOf(it);
+  const list = (arr, tag, title) => arr && arr.length
+    ? `<details><summary>${title}</summary><div><${tag}>${arr.map(s=>`<li>${esc(s)}</li>`).join("")}</${tag}></div></details>` : "";
   $("#detailView").innerHTML = `
     <button type="button" class="back" id="backBtn" aria-label="Wapas jao">←</button>
-    <article class="detail-card">
+    <article class="detail-card rise">
+     <div class="detail-grid">
+      <div class="detail-side">
       ${it.badge ? `<span class="badge">${esc(it.badge)}</span>` : ""}
-      <div class="icon" aria-hidden="true">${iconInner(it)}</div>
-      <h2>${esc(it.name)}</h2>
-      <span class="meta">${metaPills(it, false)}</span>
-      <p style="margin-top:12px">${esc(it.description)}</p>
-      ${it.screenshotUrl ? `<img class="screenshot" data-hide-on-error src="${esc(it.screenshotUrl)}" alt="${esc(it.name)} ka screenshot" loading="lazy">` : ""}
-      <div class="actions">${downloadBtn}<span style="margin-top:18px">${shareBtn(it, false)}</span></div>
-      <div class="facts">
-        <div class="fact"><b>${esc(it.version || "—")}</b><span>Version</span></div>
-        <div class="fact"><b>${esc(it.size || "—")}</b><span>Size</span></div>
-        <div class="fact"><b data-downloads-fact="${esc(itemKey(it))}">${Number(it.downloads || 0)}</b><span>Downloads</span></div>
-        <div class="fact"><b>${Number(it.ratingCount || 0) ? "⭐ " + Number(it.ratingAvg || 0).toFixed(1) : "—"}</b><span>Rating (${Number(it.ratingCount || 0)})</span></div>
+      <div class="detail-head">
+        <div class="icon" aria-hidden="true">${iconInner(it)}</div>
+        <div style="min-width:0;flex:1">
+          <h2>${esc(it.name)}</h2>
+          <div class="by">${it.userId
+            ? `<a href="developer.html?userId=${encodeURIComponent(it.userId)}">${esc(ownerOf(it))}</a>`
+            : esc(ownerOf(it))}</div>
+          <div class="meta" style="margin-top:11px">
+            <span class="pill">${esc(TYPE_LABEL[it.type] || it.type || "")}</span>
+            <span class="pill plat">${esc(PLAT_LABEL[platformOf(it)])}</span>
+            ${catOf(it) ? `<span class="pill cat">${esc(catOf(it))}</span>` : ""}
+            ${it.createdAt ? `<span class="pill">📅 ${esc(fmtDate(it.createdAt))}</span>` : ""}
+          </div>
+        </div>
       </div>
-      ${list(it.installSteps, "ol")}
-      ${list(it.permissions, "ul")}
+
+      <div class="stats-strip" aria-label="App ki jaankari">
+        <div class="st"><b>${rc > 0 ? Number(it.ratingAvg || 0).toFixed(1) + " ★" : "—"}</b>
+          <span>${rc > 0 ? rc + " rating" : "Abhi rating nahi"}</span></div>
+        <div class="st"><b data-downloads-fact="${esc(itemKey(it))}">${dl > 0 ? dl : "—"}</b>
+          <span>${dl > 0 ? "Downloads" : "Abhi download nahi"}</span></div>
+        <div class="st"><b>${esc(it.size || "—")}</b><span>Size</span></div>
+        <div class="st"><b>${esc(it.version || "—")}</b><span>Version</span></div>
+      </div>
+
+      <div class="detail-cta">
+        ${downloadBtn}
+        <a class="btn wa" href="${esc(shareUrl(it))}" target="_blank" rel="noopener">💬 WhatsApp par share karo</a>
+      </div>
+      </div>
+      <div class="detail-main">
+
+      ${shots.length ? `
+        <h3 class="sec">📸 Screenshot</h3>
+        <div class="shots">${shots.map((src, i) => `
+          <span data-shot-wrap><img data-hide-on-error class="${shots.length === 1 ? "wide" : ""}"
+            src="${esc(src)}" alt="${esc(it.name)} ka screenshot ${i + 1}" loading="lazy"></span>`).join("")}
+        </div>` : ""}
+
+      <h3 class="sec">📖 Iske baare mein</h3>
+      <p>${esc(it.description || "Iske baare mein abhi kuch nahi likha hai.")}</p>
+      ${list(it.installSteps, "ol", "📲 Install kaise karein")}
+      ${list(it.permissions, "ul", "🔐 Permissions ki jaankari")}
+
       <section class="rate-box" aria-label="Rating aur comments">
-        <h3>Rating aur comment</h3>
+        <h3>⭐ Rating aur comment</h3>
         <div id="rateArea"><p>Check ho raha hai…</p></div>
-        <h4>Logo ke comments</h4>
+        <h4>Logo ki raay</h4>
         <div id="commentsList"><p>Comments load ho rahe hain…</p></div>
       </section>
+
+      <section aria-label="Isi jaisi aur cheezein" id="relatedBox" style="margin-top:26px"></section>
+
+      <section class="rate-box" aria-label="Report karo">
+        <h3>🚩 Kuch galat hai?</h3>
+        <div id="reportArea"><p>Check ho raha hai…</p></div>
+      </section>
+      </div>
+     </div>
     </article>`;
+  updateSeo(it);
+  try{ history.replaceState(null, "", "/?item=" + encodeURIComponent(itemKey(it))); }catch(e){}
   $("#homeView").classList.add("hidden");
   $("#detailView").classList.add("open");
   window.scrollTo({top:0, behavior:"smooth"});
   $("#backBtn").addEventListener("click", showHome);
   setupRate(it);
+  setupReport(it);
+  renderRelated(it);
   loadComments(it);
 }
 
+/* ---------- Global clicks ---------- */
 document.addEventListener("click", (e) => {
   const dl = e.target.closest("[data-download]");
   if (dl) countDownload(dl.dataset.download);
@@ -556,14 +1079,17 @@ document.addEventListener("click", (e) => {
     }
     return;
   }
+  const pf = e.target.closest("[data-platform]");
+  if (pf){ e.preventDefault(); activePlatform = pf.dataset.platform; showHome(); renderChips(); renderCards();
+    document.getElementById("itemsHeading").scrollIntoView({behavior:"smooth", block:"start"}); return; }
   const f = e.target.closest("[data-filter]");
   if (f){ e.preventDefault(); setFilter(f.dataset.filter); return; }
   const o = e.target.closest("[data-open]");
   if (o){ openDetail(o.dataset.open); }
 });
-$("#searchForm").addEventListener("submit", (e) => e.preventDefault());
-$("#searchInput").addEventListener("input", (e) => { searchText = e.target.value.trim(); renderCards(); });
+$("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); hideSuggest(); });
 $("#categorySelect").addEventListener("change", (e) => { activeCategory = e.target.value; renderCards(); });
+$("#sortSelect").addEventListener("change", (e) => { activeSort = e.target.value; renderCards(); });
 
 /* UPI donation sirf tab dikhao jab /api/config mein upi mile, warna bilkul nahi. */
 async function loadConfig(){
@@ -584,8 +1110,8 @@ async function loadConfig(){
       <p class="upi-id">${esc(upiId)}</p>
       <p>${esc(name)}</p>
       <div class="actions">
-        <a class="btn" href="${esc(payUrl)}">UPI se bhejo</a>
-        <span style="margin-top:18px"><button type="button" class="btn light" data-copy-upi>UPI ID copy karo</button></span>
+        <a class="btn orange" href="${esc(payUrl)}">UPI se bhejo</a>
+        <button type="button" class="btn light" data-copy-upi>UPI ID copy karo</button>
       </div>`;
     section.hidden = false;
   }catch(e){ /* config na mile to donation section chhupa hi rahega */ }
@@ -625,16 +1151,20 @@ async function loadItems(){
       ratingCount: it.ratingCount ?? 0})));
   }
   ITEMS = items;
+  loaded = true;
   if (!ITEMS.length && !Array.isArray(staticData) && !(approvedData && Array.isArray(approvedData.items))){
     renderChips();
-    $("#featureCard").innerHTML = "<p>Shelf ki cheezein load nahi ho paayi. Internet check karke page phir se kholo.</p>";
+    $("#heroSection").hidden = true;
     $("#cards").innerHTML = "";
     $("#empty").hidden = false;
-    $("#empty").innerHTML = "Cheezein load nahi ho paayi.<br>Page refresh karke phir dekho. 🙂";
+    $("#empty").innerHTML = `<span class="big-emoji">📡</span>Shelf ki cheezein load nahi ho paayi.<br>Internet check karke page refresh karo.`;
     return;
   }
   render();
+  const wanted = new URLSearchParams(location.search).get("item");
+  if (wanted && ITEMS.some(x => itemKey(x) === wanted)) openDetail(wanted);
 }
+renderChips();
 loadItems();
 loadConfig();
 </script>
