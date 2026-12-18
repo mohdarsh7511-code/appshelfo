@@ -1,0 +1,36 @@
+name: AppShelfo live karo
+# Pages CMS mein Save hote hi GitHub par push hota hai, ye workflow site ko
+# Cloudflare Pages par apne aap live kar deta hai.
+# Zaroori: repo Settings -> Secrets and variables -> Actions mein
+# CLOUDFLARE_API_TOKEN aur CLOUDFLARE_ACCOUNT_ID daale hon.
+# Dhyaan: pehle repo mein site ki taaza saari file hon, tabhi ye chalao,
+# warna purani file live ho jayegi.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: appshelfo-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sirf public file alag karo
+        run: |
+          mkdir -p dist
+          for f in index.html login.html submit.html admin.html developer.html privacy.html tools.html invite.html theme.css app.js sw.js manifest.webmanifest icon-192.png icon-512.png robots.txt sitemap.xml; do
+            [ -f "$f" ] && cp "$f" dist/
+          done
+          [ -d data ] && cp -r data dist/
+          [ -d uploads ] && cp -r uploads dist/
+          ls -la dist
+      - name: Cloudflare Pages par bhejo
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=appshelfo --branch=main
