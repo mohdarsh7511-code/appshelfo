@@ -13,7 +13,11 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1a2233;line-height:1.7;
     background:linear-gradient(160deg,#ffe8d6 0%,#fff3e6 28%,#e6f0ff 72%,#dbeafe 100%);min-height:100vh}
-  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 118px}
+  nav.bottom{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-radius:999px;box-shadow:0 18px 42px rgba(16,24,40,.24);display:flex;padding:6px;gap:2px;z-index:40;max-width:460px;margin:0 auto}
+  nav.bottom a{flex:1 1 0;min-width:0;font-weight:800;font-size:13px;padding:8px 2px;border-radius:999px;color:#1a2233;text-decoration:none;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15}
+  nav.bottom .nicon{font-size:19px;line-height:1}
+  @media(min-width:820px){nav.bottom{display:none}.wrap{padding-bottom:60px}}
   .card{background:#fff;border-radius:24px;padding:30px 26px;box-shadow:0 10px 30px rgba(16,24,40,.08)}
   h1{font-size:28px;margin-bottom:14px}
   h2{font-size:19px;margin:22px 0 6px}
@@ -55,5 +59,11 @@
     <p>Privacy ko lekar koi sawaal ho to website ke malik se seedha sampark karo.</p>
   </main>
 </div>
+<nav class="bottom" aria-label="Neeche wala menu">
+  <a href="index.html"><span class="nicon">🏠</span>Home</a>
+  <a href="tools.html"><span class="nicon">🛠️</span>Tools</a>
+  <a href="invite.html"><span class="nicon">👥</span>Dost bulao</a>
+  <a href="login.html"><span class="nicon">👤</span>Login</a>
+</nav>
 </body>
 </html>
